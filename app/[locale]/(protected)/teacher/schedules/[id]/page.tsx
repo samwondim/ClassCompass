@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, BookOpen, Layers, Quote, Target, ChevronLeft, Clock, Users, Paperclip, ExternalLink, FileText } from "lucide-react";
 import { Schedule, LessonPlan } from "@/app/models/models";
+import { formatDateWithWeekday, formatTime } from "@/utils/format-date";
 
 async function getSchedule(id: string): Promise<Schedule | null> {
   try {
@@ -65,13 +66,9 @@ export default async function TeacherScheduleDetailsPage({ params }: { params: P
         <div>
           <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-primary">
             <Calendar className="h-3.5 w-3.5" />
-            {new Date(schedule.schedule_date).toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            })}
+            {formatDateWithWeekday(schedule.schedule_date)}
             {" ● "}
-            {new Date(schedule.schedule_date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+            {formatTime(schedule.schedule_date)}
           </p>
           <h1 className="mt-1 text-[23px] leading-snug">{title}</h1>
 

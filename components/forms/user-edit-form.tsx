@@ -78,15 +78,15 @@ export function UserEditForm({ user, cancelHref, onSuccessHref }: UserEditFormPr
         }),
       })
 
-      if (!res.ok) throw new Error('Failed to update user')
+      if (!res.ok) throw new Error('ተጠቃሚውን ማዘመን አልተቻለም')
 
-      toast({ title: 'Success', description: 'User updated' })
+      toast({ variant: 'success', title: 'ተሳክቷል', description: 'ተጠቃሚው ተዘምኗል' })
       router.push(onSuccessHref)
       router.refresh()
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to update user',
+        title: 'ስህተት',
+        description: error instanceof Error ? error.message : 'ተጠቃሚውን ማዘመን አልተቻለም',
         variant: 'destructive',
       })
     } finally {
@@ -97,23 +97,23 @@ export function UserEditForm({ user, cancelHref, onSuccessHref }: UserEditFormPr
   return (
     <form onSubmit={handleSubmit}>
       <div className="px-4 py-3">
-        <Label htmlFor="first_name">First Name</Label>
+        <Label htmlFor="first_name">ስም</Label>
         <Input id="first_name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
       </div>
       <div className="px-4 py-3">
-        <Label htmlFor="last_name">Last Name</Label>
+        <Label htmlFor="last_name">የአባት ስም</Label>
         <Input id="last_name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
       </div>
       <div className="px-4 py-3">
-        <Label htmlFor="phone_number">Phone Number</Label>
+        <Label htmlFor="phone_number">የስልክ ቁጥር</Label>
         <Input id="phone_number" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
       </div>
       <div className="px-4 py-3">
-        <Label htmlFor="tg_username">Telegram Username</Label>
+        <Label htmlFor="tg_username">ተሌግራም ዩዘርኔም</Label>
         <Input id="tg_username" value={tgUsername} onChange={(e) => setTgUsername(e.target.value)} />
       </div>
       <div className="px-4 py-3">
-        <Label>ክፍሎች (Sections)</Label>
+        <Label>ክፍሎች</Label>
         <Select onValueChange={(value) => toggleSection(value)}>
           <SelectTrigger className="mt-2">
             <SelectValue placeholder="ክፍል ይምረጡ" />
@@ -129,7 +129,7 @@ export function UserEditForm({ user, cancelHref, onSuccessHref }: UserEditFormPr
           </SelectContent>
         </Select>
         <div className="mt-2 text-sm text-muted-foreground">
-          Selected: {selectedSections.length > 0 ? selectedSections.length : 'None'}
+          የተመረጡ፦ {selectedSections.length > 0 ? selectedSections.length : 'የለም'}
         </div>
       </div>
       <div className="flex items-center justify-end gap-2 px-4 py-3">
@@ -137,7 +137,7 @@ export function UserEditForm({ user, cancelHref, onSuccessHref }: UserEditFormPr
           ተመለስ
         </Button>
         <Button type="submit" disabled={loading}>
-          {loading ? 'በመመዝገብ ላዋ...' : 'አስተካክል'}
+          {loading ? 'በመመዝገብ ላይ...' : 'አስተካክል'}
         </Button>
       </div>
     </form>

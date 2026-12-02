@@ -28,20 +28,20 @@ const ActionCell = ({ course }: { course: Course }) => {
     <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0" aria-label="Actions">
+        <Button variant="ghost" className="h-8 w-8 p-0" aria-label="ተጨማሪ ተግባራት">
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+        <DropdownMenuLabel>ተጨማሪ ተግባራት</DropdownMenuLabel>
         <DropdownMenuItem onClick={() => navigator.clipboard.writeText(course.course_id)}>
-          Copy ID
+          መለያ ቅዳ
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href={editHref}>Edit Course</Link>
+          <Link href={editHref}>ትምህርት አስተካክል</Link>
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => setConfirmOpen(true)} className="text-destructive focus:text-destructive">
-          Delete
+          አጥፋ
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -73,7 +73,7 @@ export const columns: ColumnDef<Course>[] = [
     cell: ({ row }) => (
       <div className="font-medium flex items-center">
         <BookIcon className="inline h-4 w-4 mr-1 text-primary" />
-        {row.getValue("course_name") || <span className="text-muted-foreground italic">Untitled</span>}
+        {row.getValue("course_name") || <span className="text-muted-foreground italic">ርዕስ አልባ</span>}
       </div>
     ),
   },
@@ -103,7 +103,7 @@ export const columns: ColumnDef<Course>[] = [
       return (
         <div className="flex flex-col gap-1">
           {objectives.length === 0 ? (
-            <Badge variant="outline">No objectives</Badge>
+            <Badge variant="outline">ምንም አላማ የለም</Badge>
           ) : (
             objectives.map((obj) => (
               <Badge key={obj.id} variant="outline">
@@ -120,7 +120,7 @@ export const columns: ColumnDef<Course>[] = [
     header: "ትምህርቱን የመዘገበው አካል",
     cell: ({ row }) => {
       const creator = row.original.created_by_user;
-      if (!creator) return <div>Unknown</div>;
+      if (!creator) return <div>ያልታወቀ</div>;
       return <div>{`${creator.first_name} ${creator.last_name}`}</div>;
     },
   },

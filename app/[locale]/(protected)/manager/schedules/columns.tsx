@@ -5,7 +5,8 @@ import { ArrowUpDown, MoreHorizontal, Calendar as CalIcon, BookOpen } from "luci
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { format, parseISO } from 'date-fns';
+import { parseISO } from 'date-fns';
+import { formatDate } from "@/utils/format-date";
 import { Schedule } from "@/app/models/models";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -21,17 +22,17 @@ const ActionCell = ({ schedule }: { schedule: Schedule }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0">
+        <Button variant="ghost" className="h-8 w-8 p-0" aria-label="ተጨማሪ ተግባራት">
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-        <DropdownMenuItem onClick={() => navigator.clipboard.writeText(schedule.schedule_id)}>Copy ID</DropdownMenuItem>
+        <DropdownMenuLabel>ተጨማሪ ተግባራት</DropdownMenuLabel>
+        <DropdownMenuItem onClick={() => navigator.clipboard.writeText(schedule.schedule_id)}>መለያ ቅዳ</DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href={editHref}>Edit Schedule</Link>
+          <Link href={editHref}>መርሃ ግብር አስተካክል</Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">Delete</DropdownMenuItem>
+        <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">አጥፋ</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -42,7 +43,7 @@ export const columns: ColumnDef<Schedule>[] = [
     accessorKey: "schedule_date",
     header: ({ column }) => (
       <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
-        Date
+        ቀን
         <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
@@ -52,14 +53,14 @@ export const columns: ColumnDef<Schedule>[] = [
         {(() => {
           const dateVal = row.getValue("schedule_date");
           const date = typeof dateVal === 'string' ? parseISO(dateVal) : dateVal as Date;
-          return format(date, 'MMM dd, yyyy');
+          return formatDate(date);
         })()}
       </div>
     ),
   },
   {
     accessorKey: "course",
-    header: "Course",
+    header: "ትምህርት",
     cell: ({ row }) => {
       const course = row.original.course;
       return (
@@ -75,7 +76,7 @@ export const columns: ColumnDef<Schedule>[] = [
   },
   {
     accessorKey: "teacher.first_name",
-    header: "Teacher",
+    header: "መምህር",
     cell: ({ row }) => {
       const first = row.original.teacher.first_name;
       const last = row.original.teacher.last_name;
@@ -84,6 +85,7 @@ export const columns: ColumnDef<Schedule>[] = [
   },
   {
     id: "actions",
+    header: "ተጨማሪ ተግባራት",
     cell: ({ row }) => <ActionCell schedule={row.original} />,
   },
 ];

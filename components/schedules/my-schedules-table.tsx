@@ -17,7 +17,8 @@ import {
 } from "@/components/ui/table"
 import { Card, CardContent } from "@/components/ui/card"
 import { Calendar, BookOpen, User, Layers } from "lucide-react"
-import { format, parseISO } from "date-fns"
+import { parseISO } from "date-fns"
+import { formatDate } from "@/utils/format-date"
 import { Schedule } from "@/app/models/models"
 
 interface DataTableProps<TData, TValue> {
@@ -41,7 +42,7 @@ function ScheduleCard({ schedule }: { schedule: Schedule }) {
         <div className="flex items-center">
           <div className="flex items-center text-sm font-medium">
             <Calendar className="h-4 w-4 mr-2 text-primary" />
-            {format(date, 'MMM dd, yyyy')}
+            {formatDate(date)}
           </div>
         </div>
 

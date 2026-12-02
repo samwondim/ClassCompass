@@ -25,21 +25,21 @@ export function CourseCard({ item: course }: { item: Course }) {
           <div className="flex items-start flex-1">
             <BookOpen className="h-5 w-5 mr-2 mt-0.5 text-primary flex-shrink-0" />
             <div className="font-semibold text-base">
-              {course.course_name || <span className="text-muted-foreground italic">Untitled</span>}
+              {course.course_name || <span className="text-muted-foreground italic">ርዕስ አልባ</span>}
             </div>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
+              <Button variant="ghost" className="h-8 w-8 p-0" aria-label="ተጨማሪ ተግባራት">
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem asChild>
-                <Link href={editHref}>Edit</Link>
+                <Link href={editHref}>መረጃ አስተካክል</Link>
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setConfirmOpen(true)} className="text-destructive focus:text-destructive">
-                Delete
+                አጥፋ
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

@@ -148,7 +148,7 @@ export function AppLayout({ children, userRole, photoUrl, firstName, lastName }:
   const settingsItem = roleNavItems.find((item) => item.href === settingsHref)
 
   const displayName = [firstName, lastName].filter(Boolean).join(" ").trim()
-  const roleLabel = userRole ? userRole.charAt(0) + userRole.slice(1).toLowerCase() : ""
+  const roleLabel = userRole ? t(`Roles.${userRole}`) : ""
   const roleColorClass =
     userRole === "ADMIN"
       ? "bg-role-admin/12 text-role-admin"
@@ -165,9 +165,9 @@ export function AppLayout({ children, userRole, photoUrl, firstName, lastName }:
     }
     if (userRole) {
        const role = userRole.toUpperCase()
-       return role === "ADMIN" ? "AD" : role === "MANAGER" ? "MG" : "TC"
+       return role === "ADMIN" ? "አድ" : role === "MANAGER" ? "አስ" : "መም"
     }
-    return "US"
+    return "ተጠ"
   }
 
   const handleLogout = async () => {
@@ -184,7 +184,7 @@ export function AppLayout({ children, userRole, photoUrl, firstName, lastName }:
       variant="ghost"
       size="icon"
       onClick={toggleTheme}
-      aria-label="Toggle theme"
+      aria-label={t('Navigation.ToggleTheme')}
     >
       {resolvedTheme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
     </Button>

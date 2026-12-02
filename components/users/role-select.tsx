@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import useToast from '@/hooks/use-toast'
+import { useTranslations } from 'next-intl'
 
 const ROLES = ['TEACHER', 'MANAGER', 'ADMIN'] as const
 
@@ -13,6 +14,7 @@ interface RoleSelectProps {
 
 export function RoleSelect({ userId, currentRole }: RoleSelectProps) {
   const { toast } = useToast()
+  const t = useTranslations()
   const [value, setValue] = useState(currentRole)
   const [loading, setLoading] = useState(false)
 
@@ -29,15 +31,15 @@ export function RoleSelect({ userId, currentRole }: RoleSelectProps) {
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.error || 'Failed to update role')
+        throw new Error(err.error || 'ሚናውን መቀየር አልተቻለም')
       }
 
-      toast({ title: 'Success', description: 'ሚናው ተቀይሯል' })
+      toast({ title: t('Common.Success'), description: 'ሚናው ተቀይሯል' })
       window.location.reload()
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to update role',
+        title: t('Common.Error'),
+        description: error instanceof Error ? error.message : 'ሚናውን መቀየር አልተቻለም',
         variant: 'destructive',
       })
     } finally {
@@ -47,13 +49,13 @@ export function RoleSelect({ userId, currentRole }: RoleSelectProps) {
 
   return (
     <Select value={value} onValueChange={handleChange} disabled={loading}>
-      <SelectTrigger className="h-8 w-[130px]" aria-label="Change role">
+      <SelectTrigger className="h-8 w-[130px]" aria-label="ሚና ቀይር">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {ROLES.map((role) => (
           <SelectItem key={role} value={role}>
-            {role.charAt(0) + role.slice(1).toLowerCase()}
+            {t(`Roles.${role}`)}
           </SelectItem>
         ))}
       </SelectContent>

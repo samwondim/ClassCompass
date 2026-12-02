@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 import { ChevronRight, BookOpen, Layers, Calendar } from "lucide-react"
 import { Schedule } from "@/app/models/models"
+import { formatDate } from "@/utils/format-date"
 
 export function TeacherSchedulesTable({ schedules, basePath }: { schedules: Schedule[]; basePath: string }) {
   const router = useRouter()
@@ -60,11 +61,7 @@ export function TeacherSchedulesTable({ schedules, basePath }: { schedules: Sche
               <td className="px-4 py-3 text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <Calendar className="h-3.5 w-3.5" />
-                  {new Date(s.schedule_date).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
+                  {formatDate(s.schedule_date)}
                 </span>
               </td>
               <td className="px-2 py-3">

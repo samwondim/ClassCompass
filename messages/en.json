@@ -67,7 +67,8 @@
     "Menu": "Menu",
     "BulkUpload": "Bulk Upload",
     "Main": "Main",
-    "Manage": "Manage"
+    "Manage": "Manage",
+    "ToggleTheme": "Toggle theme"
   },
   "Common": {
     "Loading": "Loading...",
@@ -119,5 +120,10 @@
     "EmptySections": "Empty sections",
     "NextClass": "Next class",
     "NoSchedule": "No schedule"
+  },
+  "Roles": {
+    "ADMIN": "Admin",
+    "MANAGER": "Manager",
+    "TEACHER": "Teacher"
   }
 }

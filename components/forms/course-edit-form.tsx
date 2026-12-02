@@ -51,7 +51,7 @@ export function CourseEditForm({ course, cancelHref, onSuccessHref }: CourseEdit
     e.preventDefault()
 
     if (!formData.course_name.trim()) {
-      toast({ title: 'Error', description: 'Course Name is required.', variant: 'destructive' })
+      toast({ title: 'ስህተት', description: 'የትምህርት ዓርዕስ ያስፈልጋል።', variant: 'destructive' })
       return
     }
 
@@ -74,15 +74,15 @@ export function CourseEditForm({ course, cancelHref, onSuccessHref }: CourseEdit
         }),
       })
 
-      if (!res.ok) throw new Error('Failed to update course.')
+      if (!res.ok) throw new Error('ትምህርቱን ማዘመን አልተቻለም።')
 
-      toast({ title: 'Success', description: 'Course updated.' })
+      toast({ variant: 'success', title: 'ተሳክቷል', description: 'ትምህርቱ ተዘምኗል።' })
       router.push(onSuccessHref)
       router.refresh()
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to update course.',
+        title: 'ስህተት',
+        description: error instanceof Error ? error.message : 'ትምህርቱን ማዘመን አልተቻለም።',
         variant: 'destructive',
       })
     } finally {
@@ -119,7 +119,7 @@ export function CourseEditForm({ course, cancelHref, onSuccessHref }: CourseEdit
         <div className="mt-2 space-y-2">
           {objectives.map((objective, index) => (
             <div key={index} className="flex gap-2">
-              <Input value={objective} onChange={(e) => handleObjectiveChange(index, e.target.value)} placeholder={`Objective ${index + 1}`} />
+              <Input value={objective} onChange={(e) => handleObjectiveChange(index, e.target.value)} placeholder={`አላማ ${index + 1}`} />
               {objectives.length > 1 && (
                 <Button type="button" variant="ghost" onClick={() => removeObjective(index)}>
                   አጥፋ

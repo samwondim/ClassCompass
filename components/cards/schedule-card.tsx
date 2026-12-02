@@ -6,6 +6,7 @@ import { Calendar, User, Layers, MoreHorizontal } from "lucide-react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { Schedule } from "@/app/models/models"
+import { formatDateWithWeekday, formatTime } from "@/utils/format-date"
 import { useScheduleDelete } from "@/components/schedules/use-schedule-delete"
 
 export function ScheduleCard({ item: schedule }: { item: Schedule }) {
@@ -21,13 +22,9 @@ export function ScheduleCard({ item: schedule }: { item: Schedule }) {
       <div className="flex-1 min-w-0">
         <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-primary">
           <Calendar className="h-3.5 w-3.5" />
-          {new Date(schedule.schedule_date).toLocaleDateString("en-US", {
-            weekday: "short",
-            month: "short",
-            day: "numeric",
-          })}
+          {formatDateWithWeekday(schedule.schedule_date)}
           {" ● "}
-          {new Date(schedule.schedule_date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+          {formatTime(schedule.schedule_date)}
         </div>
         <p className="mb-1 truncate text-[14.5px] font-bold">
           {schedule.course.course_name || schedule.course.course_description}
@@ -53,10 +50,10 @@ export function ScheduleCard({ item: schedule }: { item: Schedule }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem asChild>
-            <Link href={editHref}>Edit</Link>
+            <Link href={editHref}>መርሃ ግብር አስተካክል</Link>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">
-            Delete
+            አጥፋ
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

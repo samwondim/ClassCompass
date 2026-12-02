@@ -36,13 +36,13 @@ export function AppSettingsForm({ initialSettings }: AppSettingsFormProps) {
         }),
       })
       const result = await res.json()
-      if (!res.ok) throw new Error(result.error || 'Failed to update settings')
+      if (!res.ok) throw new Error(result.error || 'ቅንብሮችን ማዘመን አልተቻለም')
 
-      toast({ title: 'Success', description: 'Settings updated successfully' })
+      toast({ variant: 'success', title: 'ተሳክቷል', description: 'ቅንብሮች ተዘምነዋል' })
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to update settings',
+        title: 'ስህተት',
+        description: error instanceof Error ? error.message : 'ቅንብሮችን ማዘመን አልተቻለም',
         variant: 'destructive',
       })
     } finally {
@@ -53,7 +53,7 @@ export function AppSettingsForm({ initialSettings }: AppSettingsFormProps) {
   return (
     <form onSubmit={handleSubmit}>
       <div className="px-4 py-3">
-        <Label htmlFor="app_name">የቦት ስም (Bot / App Name)</Label>
+        <Label htmlFor="app_name">የቦት ስም</Label>
         <Input
           id="app_name"
           value={appName}
@@ -66,7 +66,7 @@ export function AppSettingsForm({ initialSettings }: AppSettingsFormProps) {
         </p>
       </div>
       <div className="px-4 py-3">
-        <Label htmlFor="bot_short_description">አጭር መግለጫ (Short Description)</Label>
+        <Label htmlFor="bot_short_description">አጭር መግለጫ</Label>
         <Textarea
           id="bot_short_description"
           value={botShortDescription}
@@ -79,7 +79,7 @@ export function AppSettingsForm({ initialSettings }: AppSettingsFormProps) {
         </p>
       </div>
       <div className="px-4 py-3">
-        <Label htmlFor="bot_description">ሙሉ መግለጫ (Description)</Label>
+        <Label htmlFor="bot_description">ሙሉ መግለጫ</Label>
         <Textarea
           id="bot_description"
           value={botDescription}

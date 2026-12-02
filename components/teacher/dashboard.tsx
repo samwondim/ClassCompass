@@ -10,7 +10,7 @@ import useToast from '@/hooks/use-toast'
 import { useTelegram } from '@/components/telegram-provider'
 import { ScheduleDateBadge } from '@/components/schedule-date-badge'
 import { StatCard, StatCardGrid } from '@/components/ui/stat-card'
-import { formatMonthDay, formatWeekdayTime } from '@/utils/format-date'
+import { formatMonthDay, formatTime, formatWeekdayTime } from '@/utils/format-date'
 
 // Types based on Prisma schema
 interface Objective {
@@ -83,19 +83,19 @@ export function TeacherDashboard() {
           setUnreadCount(notificationsData.notifications?.filter((n: { is_read: boolean }) => !n.is_read).length || 0)
         }
       } else {
-        setError(data.error || 'Failed to load schedules')
+        setError(data.error || t('Dashboard.ErrorLoading'))
         toast({
-          title: 'Error',
-          description: data.error || 'Failed to load schedules',
+          title: t('Common.Error'),
+          description: data.error || t('Dashboard.ErrorLoading'),
           variant: 'destructive'
         })
       }
     } catch (error) {
       console.error('Error fetching schedules:', error)
-      const errMsg = error instanceof Error ? error.message : 'Failed to load schedules'
+      const errMsg = error instanceof Error ? error.message : t('Dashboard.ErrorLoading')
       setError(errMsg)
       toast({
-        title: 'Error',
+        title: t('Common.Error'),
         description: errMsg,
         variant: 'destructive'
       })
@@ -185,11 +185,7 @@ export function TeacherDashboard() {
                 <div className="flex flex-col gap-1">
                   <p className="flex items-center gap-1.5 text-[13px] font-semibold text-primary">
                     <Clock className="h-3.5 w-3.5" />
-                    {new Date(upcomingSchedule.schedule_date).toLocaleDateString('en-US', {
-                      weekday: 'long',
-                      hour: 'numeric',
-                      minute: '2-digit',
-                    })}
+                    {formatWeekdayTime(upcomingSchedule.schedule_date)}
                   </p>
                   <p className="text-lg font-bold">
                     {upcomingSchedule.course.course_name || upcomingSchedule.course.course_description || 'መርሃ ግብር'}
@@ -249,7 +245,7 @@ export function TeacherDashboard() {
                           </>
                         )}
                         {' ● '}
-                        {new Date(schedule.schedule_date).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                        {formatTime(schedule.schedule_date)}
                       </p>
                     </div>
                     <ChevronRight className="h-4 w-4 flex-shrink-0 text-muted-foreground" />

@@ -115,15 +115,15 @@ export function ScheduleForm({ cancelHref, onSuccessHref }: ScheduleFormProps) {
       })
 
       const result = await res.json()
-      if (!res.ok) throw new Error(result.error || 'Failed to add schedule')
+      if (!res.ok) throw new Error(result.error || 'መርሃ ግብሩን መጨመር አልተቻለም')
 
-      toast({ title: 'Success', description: 'Schedule added' })
+      toast({ variant: 'success', title: 'ተሳክቷል', description: 'መርሃ ግብሩ ተጨምሯል' })
       router.push(onSuccessHref)
       router.refresh()
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to add schedule',
+        title: 'ስህተት',
+        description: error instanceof Error ? error.message : 'መርሃ ግብሩን መጨመር አልተቻለም',
         variant: 'destructive',
       })
     } finally {
@@ -147,7 +147,7 @@ export function ScheduleForm({ cancelHref, onSuccessHref }: ScheduleFormProps) {
         <Label>መምህር</Label>
         <Select value={formData.teacher_id} onValueChange={(v) => setFormData({ ...formData, teacher_id: v })}>
           <SelectTrigger className="mt-2">
-            <SelectValue placeholder="Select a teacher" />
+            <SelectValue placeholder="መምህር ይምረጡ" />
           </SelectTrigger>
           <SelectContent>
             {teachers.map((teacher) => (
@@ -162,7 +162,7 @@ export function ScheduleForm({ cancelHref, onSuccessHref }: ScheduleFormProps) {
         <Label>ትምህርት</Label>
         <Select value={formData.course_id} onValueChange={(v) => setFormData({ ...formData, course_id: v })}>
           <SelectTrigger className="mt-2">
-            <SelectValue placeholder="Select a course" />
+            <SelectValue placeholder="ትምህርት ይምረጡ" />
           </SelectTrigger>
           <SelectContent>
             {courses.map((course) => (

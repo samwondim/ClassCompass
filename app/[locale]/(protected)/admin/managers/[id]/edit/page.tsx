@@ -17,10 +17,10 @@ export default function AdminManagerEditPage() {
           credentials: 'include'
         })
         const data = await res.json()
-        if (!res.ok) throw new Error(data.error || 'Failed to load user')
+        if (!res.ok) throw new Error(data.error || 'ተጠቃሚውን መጫን አልተቻለም')
         setUser(data)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load user')
+        setError(err instanceof Error ? err.message : 'ተጠቃሚውን መጫን አልተቻለም')
       }
     }
     if (params.id) loadUser()
@@ -33,7 +33,7 @@ export default function AdminManagerEditPage() {
       {error ? (
         <div className="px-4 py-4 text-sm text-destructive">{error}</div>
       ) : !user ? (
-        <div className="px-4 py-4 text-sm text-muted-foreground">Loading...</div>
+        <div className="px-4 py-4 text-sm text-muted-foreground">በመጫን ላይ...</div>
       ) : (
         <UserEditForm user={user} cancelHref={`${base}/managers`} onSuccessHref={`${base}/managers`} />
       )}

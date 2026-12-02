@@ -6,9 +6,9 @@ import useToast from '@/hooks/use-toast';
 
 const DEV_LOGIN_ENABLED = process.env.NEXT_PUBLIC_DEV_LOGIN === 'true';
 const DEV_USERS: { username: string; label: string; icon: typeof LayoutGrid; iconBg: string; iconColor: string }[] = [
-  { username: 'admin', label: 'Login as Admin', icon: LayoutGrid, iconBg: 'rgba(85,76,158,0.35)', iconColor: '#C9BEEF' },
-  { username: 'manager', label: 'Login as Manager', icon: Briefcase, iconBg: 'rgba(43,110,106,0.35)', iconColor: '#B9E4DF' },
-  { username: 'teacher', label: 'Login as Teacher', icon: GraduationCap, iconBg: 'rgba(201,147,47,0.35)', iconColor: '#F3DDA6' },
+  { username: 'admin', label: 'እንደ አድሚን ግባ', icon: LayoutGrid, iconBg: 'rgba(85,76,158,0.35)', iconColor: '#C9BEEF' },
+  { username: 'manager', label: 'እንደ አስተዳዳሪ ግባ', icon: Briefcase, iconBg: 'rgba(43,110,106,0.35)', iconColor: '#B9E4DF' },
+  { username: 'teacher', label: 'እንደ መምህር ግባ', icon: GraduationCap, iconBg: 'rgba(201,147,47,0.35)', iconColor: '#F3DDA6' },
 ];
 
 export function LoginScreen() {
@@ -55,15 +55,15 @@ export function LoginScreen() {
       console.log('Auth response:', data);
 
       if (!res.ok) {
-        throw new Error(data.message || 'Authentication failed');
+        throw new Error(data.message || 'ማረጋገጥ አልተሳካም');
       }
 
       window.location.href = '/';
     } catch (error) {
       console.error('Error authenticating user:', error);
       toast({
-        title: 'Login Failed',
-        description: error instanceof Error ? error.message : 'An unexpected error occurred. Please try again.',
+        title: 'መግባት አልተሳካም',
+        description: error instanceof Error ? error.message : 'ያልታሰበ ስህተት ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።',
         variant: 'destructive',
       });
     }
@@ -81,15 +81,15 @@ export function LoginScreen() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || 'Dev login failed');
+        throw new Error(data.message || 'የሙከራ መግቢያ አልተሳካም');
       }
 
       window.location.href = '/';
     } catch (error) {
       console.error('Dev login error:', error);
       toast({
-        title: 'Login Failed',
-        description: error instanceof Error ? error.message : 'Dev login failed',
+        title: 'መግባት አልተሳካም',
+        description: error instanceof Error ? error.message : 'የሙከራ መግቢያ አልተሳካም',
         variant: 'destructive',
       });
       setDevLoading(null);
@@ -166,7 +166,7 @@ export function LoginScreen() {
           style={{ border: '1px solid rgba(244,239,228,0.16)', background: 'rgba(244,239,228,0.06)' }}
         >
           <p className="mb-3.5 text-center text-[10.5px] uppercase" style={{ color: '#B9AEE0', letterSpacing: '0.24em' }}>
-            Dev Login
+            የሙከራ መግቢያ
           </p>
           <div className="flex flex-col gap-2">
             {DEV_USERS.map(({ username, label, icon: Icon, iconBg, iconColor }) => (

@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDate } from '@/utils/format-date'
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -47,8 +48,9 @@ interface ValidationError {
   value?: string
 }
 
-const userColumns = ['#', 'First Name', 'Last Name', 'Telegram', 'Phone', 'Role', 'Section', 'Status']
-const scheduleColumns = ['#', 'Course', 'Teacher', 'Section', 'Date', 'Status']
+const ROLE_COLUMN = 'ሚና'
+const userColumns = ['#', 'ስም', 'የአባት ስም', 'ተሌግራም', 'ስልክ', ROLE_COLUMN, 'ክፍል', 'ሁኔታ']
+const scheduleColumns = ['#', 'ትምህርት', 'መምህር', 'ክፍል', 'ቀን', 'ሁኔታ']
 
 interface BulkUploadFormProps {
   role?: 'ADMIN' | 'MANAGER'
@@ -71,20 +73,20 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
     const errors: string[] = []
 
     if (!row.first_name || row.first_name.toString().trim().length < 2) {
-      errors.push('First name is required (min 2 characters)')
+      errors.push('ስም ያስፈልጋል (ቢያንስ 2 ፊደላት)')
     }
     if (!row.tg_username || row.tg_username.toString().trim().length < 2) {
-      errors.push('Telegram username is required')
+      errors.push('ተሌግራም ዩዘርኔም ያስፈልጋል')
     }
     if (!row.phone_number || row.phone_number.toString().trim().length < 8) {
-      errors.push('Phone number is required (min 8 characters)')
+      errors.push('የስልክ ቁጥር ያስፈልጋል (ቢያንስ 8 ቁምፊዎች)')
     }
     
     if (!isManager) {
       const validRoles = ['TEACHER', 'MANAGER', 'ADMIN', '']
       const userRole = row.user_role?.toString().toUpperCase().trim()
       if (userRole && !validRoles.includes(userRole)) {
-        errors.push('Invalid role (must be TEACHER, MANAGER, or ADMIN)')
+        errors.push('ልክ ያልሆነ ሚና (TEACHER፣ MANAGER ወይም ADMIN መሆን አለበት)')
       }
     }
 
@@ -95,20 +97,20 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
     const errors: string[] = []
 
     if (!row.course_name || row.course_name.toString().trim().length < 1) {
-      errors.push('Course name is required')
+      errors.push('የትምህርት ስም ያስፈልጋል')
     }
     if (!row.teacher_username && !row.teacher) {
-      errors.push('Teacher username is required')
+      errors.push('የመምህር ዩዘርኔም ያስፈልጋል')
     }
     if (!row.section_name) {
-      errors.push('Section name is required')
+      errors.push('የክፍል ስም ያስፈልጋል')
     }
     if (!row.schedule_date) {
-      errors.push('Schedule date is required')
+      errors.push('የመርሃ ግብር ቀን ያስፈልጋል')
     } else {
       const date = new Date(row.schedule_date)
       if (isNaN(date.getTime())) {
-        errors.push('Invalid date format')
+        errors.push('ልክ ያልሆነ የቀን ቅርጸት')
       }
     }
 
@@ -125,8 +127,8 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
 
       if (jsonData.length === 0) {
         toast({
-          title: 'Error',
-          description: 'No data found in the file',
+          title: 'ስህተት',
+          description: 'በፋይሉ ውስጥ ምንም መረጃ አልተገኘም',
           variant: 'destructive'
         })
         return
@@ -194,8 +196,8 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
 
       if (errors.length > 0) {
         toast({
-          title: 'Validation Warning',
-          description: `${errors.length} validation errors found. You can still proceed with valid rows.`,
+          title: 'የማረጋገጫ ማስጠንቀቂያ',
+          description: `${errors.length} የማረጋገጫ ስህተቶች ተገኝተዋል። በትክክለኛ ረድፎች መቀጠል ይችላሉ።`,
           variant: 'default'
         })
       }
@@ -203,8 +205,8 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
     } catch (error) {
       console.error('File parsing error:', error)
       toast({
-        title: 'Error',
-        description: 'Failed to parse file. Please ensure it is a valid Excel or CSV file.',
+        title: 'ስህተት',
+        description: 'ፋይሉን ማንበብ አልተቻለም። እባክዎ ትክክለኛ የኤክሴል ወይም ሲኤስቪ ፋይል መሆኑን ያረጋግጡ።',
         variant: 'destructive'
       })
     }
@@ -218,8 +220,8 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
 
       if (!allowedExtensions.includes(fileExtension)) {
         toast({
-          title: 'Invalid File Type',
-          description: 'Please upload an Excel (.xlsx, .xls) or CSV file',
+          title: 'ልክ ያልሆነ የፋይል ዓይነት',
+          description: 'እባክዎ የኤክሴል (.xlsx, .xls) ወይም ሲኤስቪ ፋይል ይስቀሉ',
           variant: 'destructive'
         })
         return
@@ -251,8 +253,8 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
 
       if (!allowedExtensions.includes(fileExtension)) {
         toast({
-          title: 'Invalid File Type',
-          description: 'Please upload an Excel (.xlsx, .xls) or CSV file',
+          title: 'ልክ ያልሆነ የፋይል ዓይነት',
+          description: 'እባክዎ የኤክሴል (.xlsx, .xls) ወይም ሲኤስቪ ፋይል ይስቀሉ',
           variant: 'destructive'
         })
         return
@@ -266,8 +268,8 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
   const handleUpload = async () => {
     if (!file) {
       toast({
-        title: 'No File',
-        description: 'Please select a file to upload',
+        title: 'ፋይል የለም',
+        description: 'እባክዎ የሚሰቀል ፋይል ይምረጡ',
         variant: 'destructive'
       })
       return
@@ -297,20 +299,20 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.error || 'Upload failed')
+        throw new Error(data.error || 'ማስገባት አልተሳካም')
       }
 
       if (data.successCount > 0) {
         toast({
-          title: 'Upload Complete',
-          description: `${data.successCount} of ${data.totalRows} records created successfully.${data.errorCount > 0 ? ` ${data.errorCount} errors.` : ''}`,
-          variant: data.errorCount > 0 ? 'default' : 'default'
+          variant: 'success',
+          title: 'ማስገባት ተጠናቋል',
+          description: `ከ${data.totalRows} ውስጥ ${data.successCount} መዝገቦች ተፈጥረዋል።${data.errorCount > 0 ? ` ${data.errorCount} ስህተቶች።` : ''}`,
         })
         router.refresh()
       } else {
         toast({
-          title: 'Upload Failed',
-          description: 'No records were created. Check validation errors.',
+          title: 'ማስገባት አልተሳካም',
+          description: 'ምንም መዝገብ አልተፈጠረም። የማረጋገጫ ስህተቶችን ይመልከቱ።',
           variant: 'destructive'
         })
       }
@@ -318,8 +320,8 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
     } catch (error) {
       console.error('Upload error:', error)
       toast({
-        title: 'Upload Failed',
-        description: error instanceof Error ? error.message : 'An error occurred during upload',
+        title: 'ማስገባት አልተሳካም',
+        description: error instanceof Error ? error.message : 'በማስገባት ጊዜ ስህተት ተፈጥሯል',
         variant: 'destructive'
       })
     } finally {
@@ -338,15 +340,15 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Upload className="h-5 w-5" />
-            Bulk Upload
+            ስብስብ ማስገባት
           </CardTitle>
           <CardDescription>
-            Upload an Excel or CSV file to bulk create {uploadType === 'users' ? 'users' : 'schedules'}
+            ኤክሴል ወይም ሲኤስቪ ፋይል በመስቀል {uploadType === 'users' ? 'ተጠቃሚዎችን' : 'መርሃ ግብሮችን'} በስብስብ ይፍጠሩ
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Upload Type</Label>
+            <Label>የማስገባት ዓይነት</Label>
             <Select value={uploadType} onValueChange={(value) => {
               setUploadType(value as UploadType)
               setFile(null)
@@ -358,8 +360,8 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="users">Users (Teachers, Managers)</SelectItem>
-                <SelectItem value="schedules">Schedules</SelectItem>
+                <SelectItem value="users">ተጠቃሚዎች (መምህራን፣ አስተዳዳሪዎች)</SelectItem>
+                <SelectItem value="schedules">መርሃ ግብሮች</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -376,10 +378,10 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
           >
             <FileSpreadsheet className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
             <p className="text-muted-foreground mb-2">
-              Drag and drop your file here, or
+              ፋይልዎን እዚህ ይጎትቱ ወይም
             </p>
             <label htmlFor="file-upload" className="cursor-pointer">
-              <span className="text-primary hover:underline">browse files</span>
+              <span className="text-primary hover:underline">ፋይል ይምረጡ</span>
               <input
                 id="file-upload"
                 type="file"
@@ -389,7 +391,7 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
               />
             </label>
             <p className="text-xs text-muted-foreground mt-2">
-              Supported formats: .xlsx, .xls, .csv
+              የሚደገፉ ፎርማቶች፦ .xlsx, .xls, .csv
             </p>
           </div>
 
@@ -414,7 +416,7 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
                   setValidationErrors([])
                 }}
               >
-                Remove
+                አስወግድ
               </Button>
             </div>
           )}
@@ -422,7 +424,7 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
           {uploadType === 'users' && (
             <Alert>
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Expected Columns for Users</AlertTitle>
+              <AlertTitle>የሚጠበቁ የተጠቃሚ አምዶች</AlertTitle>
               <AlertDescription>
                 <code className="text-xs">
                   {isManager 
@@ -437,9 +439,9 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
           {uploadType === 'schedules' && (
             <Alert>
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Expected Columns for Schedules</AlertTitle>
+              <AlertTitle>የሚጠበቁ የመርሃ ግብር አምዶች</AlertTitle>
               <AlertDescription>
-                <code className="text-xs">course_name, teacher_username, section_name, schedule_date (YYYY-MM-DD or ISO format)</code>
+                <code className="text-xs">course_name, teacher_username, section_name, schedule_date (YYYY-MM-DD ወይም ISO ቅርጸት)</code>
               </AlertDescription>
             </Alert>
           )}
@@ -449,16 +451,16 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
       {parsedData.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Preview ({parsedData.length} rows)</CardTitle>
+            <CardTitle>ቅድመ እይታ ({parsedData.length} ረድፎች)</CardTitle>
             <CardDescription className="flex items-center gap-4">
               <span className="flex items-center gap-1">
                 <CheckCircle2 className="h-4 w-4 text-green-500" />
-                {validRows} valid
+                {validRows} ትክክለኛ
               </span>
               {invalidRows > 0 && (
                 <span className="flex items-center gap-1">
                   <XCircle className="h-4 w-4 text-red-500" />
-                  {invalidRows} with errors
+                  {invalidRows} ከስህተት ጋር
                 </span>
               )}
             </CardDescription>
@@ -469,7 +471,7 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
                 <thead className="sticky top-0 bg-muted">
                   <tr>
                     {(uploadType === 'users' 
-                      ? (isManager ? userColumns.filter(c => c !== 'Role') : userColumns) 
+                      ? (isManager ? userColumns.filter(c => c !== ROLE_COLUMN) : userColumns) 
                       : scheduleColumns
                     ).map((col, i) => (
                       <th key={i} className="px-3 py-2 text-left">{col}</th>
@@ -504,7 +506,7 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
                           <td className="px-3 py-2">{row.course_name}</td>
                           <td className="px-3 py-2">{row.teacher_username}</td>
                           <td className="px-3 py-2">{row.section_name}</td>
-                          <td className="px-3 py-2">{row.schedule_date ? new Date(row.schedule_date).toLocaleDateString() : '-'}</td>
+                          <td className="px-3 py-2">{row.schedule_date ? formatDate(row.schedule_date) : '-'}</td>
                         </>
                       )}
                       <td className="px-3 py-2">
@@ -513,7 +515,7 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
                         ) : (
                           <div className="flex items-center gap-1 text-red-500">
                             <XCircle className="h-4 w-4" />
-                            <span className="text-xs">{row._errors.length} error(s)</span>
+                            <span className="text-xs">{row._errors.length} ስህተት</span>
                           </div>
                         )}
                       </td>
@@ -523,7 +525,7 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
               </table>
               {parsedData.length > 100 && (
                 <p className="text-center text-muted-foreground py-4">
-                  Showing first 100 of {parsedData.length} rows
+                  ከ{parsedData.length} ረድፎች የመጀመሪያዎቹ 100 ይታያሉ
                 </p>
               )}
             </div>
@@ -531,17 +533,17 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
             {validationErrors.length > 0 && (
               <Alert variant="destructive" className="mt-4">
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Validation Errors</AlertTitle>
+                <AlertTitle>የማረጋገጫ ስህተቶች</AlertTitle>
                 <AlertDescription className="max-h-40 overflow-y-auto">
                   <ul className="list-disc list-inside text-sm">
                     {validationErrors.slice(0, 20).map((error, index) => (
                       <li key={index}>
-                        Row {error.row}, {error.field}: {error.message}
+                        ረድፍ {error.row}፦ {error.message}
                       </li>
                     ))}
                     {validationErrors.length > 20 && (
                       <li className="font-medium">
-                        ... and {validationErrors.length - 20} more errors
+                        ... እና {validationErrors.length - 20} ተጨማሪ ስህተቶች
                       </li>
                     )}
                   </ul>
@@ -557,7 +559,7 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
           <CardContent className="pt-6">
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span>Uploading...</span>
+                <span>በማስገባት ላይ...</span>
                 <span>{uploadProgress}%</span>
               </div>
               <Progress value={uploadProgress} />
@@ -571,13 +573,13 @@ export function BulkUploadForm({ role = 'ADMIN' }: BulkUploadFormProps) {
           variant="outline"
           onClick={() => router.push(isManager ? '/manager' : '/admin')}
         >
-          Cancel
+          ይቅር
         </Button>
         <Button
           onClick={handleUpload}
           disabled={!file || isUploading || parsedData.length === 0}
         >
-          {isUploading ? 'Uploading...' : `Upload ${uploadType === 'users' ? 'Users' : 'Schedules'}`}
+          {isUploading ? 'በማስገባት ላይ...' : uploadType === 'users' ? 'ተጠቃሚዎችን አስገባ' : 'መርሃ ግብሮችን አስገባ'}
         </Button>
       </div>
     </div>

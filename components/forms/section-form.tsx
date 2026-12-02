@@ -28,15 +28,15 @@ export function SectionForm({ cancelHref, onSuccessHref }: SectionFormProps) {
         body: JSON.stringify({ section_name: sectionName }),
       })
       const result = await res.json()
-      if (!res.ok) throw new Error(result.error || 'Failed to add section')
+      if (!res.ok) throw new Error(result.error || 'ክፍሉን መጨመር አልተቻለም')
 
-      toast({ title: 'Success', description: 'Section added successfully' })
+      toast({ variant: 'success', title: 'ተሳክቷል', description: 'ክፍሉ ተጨምሯል' })
       router.push(onSuccessHref)
       router.refresh()
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to add section',
+        title: 'ስህተት',
+        description: error instanceof Error ? error.message : 'ክፍሉን መጨመር አልተቻለም',
         variant: 'destructive',
       })
     } finally {

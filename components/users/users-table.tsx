@@ -69,16 +69,16 @@ function UserCard({ user, editBase, canChangeRole }: { user: any; editBase: stri
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
+              <Button variant="ghost" className="h-8 w-8 p-0" aria-label="ተጨማሪ ተግባራት">
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem asChild>
-                <Link href={editHref}>Edit</Link>
+                <Link href={editHref}>መረጃ አስተካክል</Link>
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setConfirmOpen(true)} className="text-destructive focus:text-destructive">
-                Delete
+                አጥፋ
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -212,7 +212,7 @@ export function UsersTable({
         {filtered.length === 0 ? (
           <Card>
             <CardContent className="py-8 text-center text-muted-foreground">
-              No results found.
+              ምንም ውጤት አልተገኘም።
             </CardContent>
           </Card>
         ) : (
@@ -248,7 +248,7 @@ export function UsersTable({
             ) : (
               <TableRow>
                 <TableCell colSpan={tableColumns.length} className="h-24 text-center">
-                  No results.
+                  ምንም ውጤት አልተገኘም።
                 </TableCell>
               </TableRow>
             )}

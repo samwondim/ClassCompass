@@ -35,7 +35,7 @@ export function TeacherForm({ role = 'MANAGER', cancelHref, onSuccessHref }: Tea
         const endpoint = role === 'ADMIN' ? '/api/sections' : '/api/managers/sections'
         const res = await fetch(endpoint)
         const data = await res.json()
-        if (!res.ok) throw new Error(data?.error || 'Failed to fetch sections')
+        if (!res.ok) throw new Error(data?.error || 'ክፍሎችን መጫን አልተቻለም')
         const normalized = (data.sections || []).map((s: any) => ({
           section_id: s.section_id,
           section_name: s.section_name,
@@ -46,8 +46,8 @@ export function TeacherForm({ role = 'MANAGER', cancelHref, onSuccessHref }: Tea
         }
       } catch (error) {
         toast({
-          title: 'Error',
-          description: error instanceof Error ? error.message : 'Failed to load sections',
+          title: 'ስህተት',
+          description: error instanceof Error ? error.message : 'ክፍሎችን መጫን አልተቻለም',
           variant: 'destructive',
         })
       } finally {
@@ -62,7 +62,7 @@ export function TeacherForm({ role = 'MANAGER', cancelHref, onSuccessHref }: Tea
     e.preventDefault()
 
     if (!formData.section_id) {
-      toast({ title: 'Error', description: 'Please select a section', variant: 'destructive' })
+      toast({ title: 'ስህተት', description: 'እባክዎ ክፍል ይምረጡ', variant: 'destructive' })
       return
     }
 
@@ -74,15 +74,15 @@ export function TeacherForm({ role = 'MANAGER', cancelHref, onSuccessHref }: Tea
         body: JSON.stringify({ ...formData, user_role: 'TEACHER' }),
       })
       const responseData = await res.json()
-      if (!res.ok) throw new Error(responseData.error || 'Failed to add teacher')
+      if (!res.ok) throw new Error(responseData.error || 'መምህሩን መጨመር አልተቻለም')
 
-      toast({ title: 'Success', description: 'Teacher added successfully.' })
+      toast({ variant: 'success', title: 'ተሳክቷል', description: 'መምህሩ ተጨምሯል።' })
       router.push(onSuccessHref)
       router.refresh()
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to add teacher.',
+        title: 'ስህተት',
+        description: error instanceof Error ? error.message : 'መምህሩን መጨመር አልተቻለም።',
         variant: 'destructive',
       })
     } finally {

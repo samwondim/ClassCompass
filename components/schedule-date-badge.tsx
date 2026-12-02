@@ -1,7 +1,9 @@
+import { formatDay, formatMonthShort } from '@/utils/format-date'
+
 export function ScheduleDateBadge({ date, className = '' }: { date: Date | string; className?: string }) {
   const d = new Date(date)
-  const day = d.toLocaleDateString('en-US', { day: 'numeric' })
-  const month = d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()
+  const day = formatDay(d)
+  const month = formatMonthShort(d)
 
   return (
     <div

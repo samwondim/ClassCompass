@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { formatDate, formatTime } from '@/utils/format-date';
 
 interface Notification {
     id: string;
@@ -16,6 +17,13 @@ interface Notification {
     created_at: string;
     link?: string | null;
 }
+
+const typeLabels: Record<string, string> = {
+    info: 'መረጃ',
+    warning: 'ማስጠንቀቂያ',
+    error: 'ስህተት',
+    success: 'ተሳክቷል',
+};
 
 export function NotificationsPage() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -111,16 +119,16 @@ export function NotificationsPage() {
                 <div>
                     <h1 className="text-2xl text-foreground flex items-center gap-2">
                         <Bell className="h-6 w-6" />
-                        Notifications
+                        ማስታወቂያዎች
                     </h1>
                     <p className="text-sm text-muted-foreground mt-1">
-                        {notifications.filter(n => !n.is_read).length} unread
+                        {notifications.filter(n => !n.is_read).length} ያልተነበቡ
                     </p>
                 </div>
                 {notifications.some(n => !n.is_read) && (
                     <Button onClick={markAllAsRead} variant="outline" size="sm">
                         <Check className="h-4 w-4 mr-2" />
-                        Mark all as read
+                        ሁሉንም እንደተነበበ ምልክት አድርግ
                     </Button>
                 )}
             </div>
@@ -129,7 +137,7 @@ export function NotificationsPage() {
                 <Card>
                     <CardContent className="py-12 text-center">
                         <Bell className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                        <p className="text-muted-foreground">No notifications yet</p>
+                        <p className="text-muted-foreground">እስካሁን ምንም ማስታወቂያ የለም</p>
                     </CardContent>
                 </Card>
             ) : (
@@ -146,11 +154,11 @@ export function NotificationsPage() {
                                         <div className="flex items-center gap-2">
                                             <h3 className="font-semibold">{notification.title}</h3>
                                             <Badge variant="outline" className={getTypeColor(notification.type)}>
-                                                {notification.type}
+                                                {typeLabels[notification.type] ?? notification.type}
                                             </Badge>
                                             {!notification.is_read && (
                                                 <Badge variant="default" className="bg-primary">
-                                                    New
+                                                    አዲስ
                                                 </Badge>
                                             )}
                                         </div>
@@ -158,13 +166,13 @@ export function NotificationsPage() {
                                             {notification.message}
                                         </p>
                                         <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                                            <span>{new Date(notification.created_at).toLocaleString()}</span>
+                                            <span>{formatDate(notification.created_at)} {formatTime(notification.created_at)}</span>
                                             {notification.link && (
                                                 <Link
                                                     href={notification.link}
                                                     className="text-primary hover:underline font-medium"
                                                 >
-                                                    View Details →
+                                                    ዝርዝር ይመልከቱ →
                                                 </Link>
                                             )}
                                         </div>
@@ -175,7 +183,7 @@ export function NotificationsPage() {
                                                 variant="ghost"
                                                 size="icon"
                                                 onClick={() => markAsRead([notification.id])}
-                                                title="Mark as read"
+                                                title="እንደተነበበ ምልክት አድርግ"
                                             >
                                                 <Check className="h-4 w-4" />
                                             </Button>
@@ -184,7 +192,7 @@ export function NotificationsPage() {
                                             variant="ghost"
                                             size="icon"
                                             onClick={() => deleteNotifications([notification.id])}
-                                            title="Delete"
+                                            title="አጥፋ"
                                             className="text-destructive hover:text-destructive"
                                         >
                                             <Trash2 className="h-4 w-4" />

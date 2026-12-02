@@ -41,7 +41,8 @@
     "Menu": "ማውጫ",
     "BulkUpload": "ስብስብ ማስገባት",
     "Main": "ዋና",
-    "Manage": "ማስተዳደር"
+    "Manage": "ማስተዳደር",
+    "ToggleTheme": "ገጽታ ቀይር"
   },
   "BulkUpload": {
     "Title": "ስብስብ ማስገባት",
@@ -108,5 +109,10 @@
     "EmptySections": "ባዶ ክፍሎች",
     "NextClass": "ቀጣይ መርሃ ግብር",
     "NoSchedule": "ምንም መርሃ ግብር የለም"
+  },
+  "Roles": {
+    "ADMIN": "አድሚን",
+    "MANAGER": "አስተዳዳሪ",
+    "TEACHER": "መምህር"
   }
 }

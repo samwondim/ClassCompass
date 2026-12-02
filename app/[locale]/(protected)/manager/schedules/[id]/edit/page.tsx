@@ -17,10 +17,10 @@ export default function ManagerScheduleEditPage() {
           credentials: 'include'
         })
         const data = await res.json()
-        if (!res.ok) throw new Error(data.error || 'Failed to load schedule')
+        if (!res.ok) throw new Error(data.error || 'መርሃ ግብሩን መጫን አልተቻለም')
         setSchedule(data.schedule || data)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load schedule')
+        setError(err instanceof Error ? err.message : 'መርሃ ግብሩን መጫን አልተቻለም')
       }
     }
     if (params.id) loadSchedule()
@@ -33,7 +33,7 @@ export default function ManagerScheduleEditPage() {
       {error ? (
         <div className="px-4 py-4 text-sm text-destructive">{error}</div>
       ) : !schedule ? (
-        <div className="px-4 py-4 text-sm text-muted-foreground">Loading...</div>
+        <div className="px-4 py-4 text-sm text-muted-foreground">በመጫን ላይ...</div>
       ) : (
         <ScheduleEditForm schedule={schedule} cancelHref={`${base}/schedules`} onSuccessHref={`${base}/schedules`} />
       )}

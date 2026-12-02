@@ -3,6 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, Calendar, BookOpen, Layers, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatDateWithWeekday } from "@/utils/format-date";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -43,12 +44,7 @@ function CourseDetailDialog({ schedule }: { schedule: Schedule }) {
           <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
               <Calendar className="h-3.5 w-3.5" />
-              {new Date(schedule.schedule_date).toLocaleDateString("en-US", {
-                weekday: "long",
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
+              {formatDateWithWeekday(schedule.schedule_date)}
             </span>
             {schedule.section?.section_name && (
               <Badge variant="secondary" className="gap-1">
@@ -113,12 +109,7 @@ export const myScheduleColumns: ColumnDef<Schedule>[] = [
     cell: ({ row }) => (
       <div className="font-medium">
         <Calendar className="inline h-4 w-4 mr-1 text-primary" />
-        {new Date(row.getValue("schedule_date")).toLocaleDateString("en-US", {
-          weekday: "short",
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        })}
+        {formatDateWithWeekday(row.getValue("schedule_date") as string)}
       </div>
     ),
     sortingFn: "datetime",

@@ -66,15 +66,15 @@ export function ManagerForm({ cancelHref, onSuccessHref }: ManagerFormProps) {
         }),
       })
 
-      if (!res.ok) throw new Error(`Failed: ${res.status}`)
+      if (!res.ok) throw new Error('አስተዳዳሪውን መጨመር አልተቻለም')
 
-      toast({ title: 'Success', description: 'Manager added!' })
+      toast({ variant: 'success', title: 'ተሳክቷል', description: 'አስተዳዳሪው ተጨምሯል።' })
       router.push(onSuccessHref)
       router.refresh()
     } catch (error: any) {
       toast({
-        title: 'Error',
-        description: error.message || 'Failed to add manager',
+        title: 'ስህተት',
+        description: error.message || 'አስተዳዳሪውን መጨመር አልተቻለም',
         variant: 'destructive',
       })
     } finally {
@@ -116,7 +116,7 @@ export function ManagerForm({ cancelHref, onSuccessHref }: ManagerFormProps) {
             ))}
           </SelectContent>
         </Select>
-        <div className="mt-2 text-sm text-muted-foreground">Selected: {selectedSections.length > 0 ? selectedSections.length : 'None'}</div>
+        <div className="mt-2 text-sm text-muted-foreground">የተመረጡ፦ {selectedSections.length > 0 ? selectedSections.length : 'የለም'}</div>
       </div>
       <div className="flex items-center justify-end gap-2 px-4 py-3">
         <Button type="button" variant="ghost" onClick={() => router.push(cancelHref)}>

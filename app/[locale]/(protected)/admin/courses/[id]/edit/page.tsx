@@ -18,10 +18,10 @@ export default function AdminCourseEditPage() {
           credentials: 'include'
         })
         const data = await res.json()
-        if (!res.ok) throw new Error(data.error || 'Failed to load course')
+        if (!res.ok) throw new Error(data.error || 'ትምህርቱን መጫን አልተቻለም')
         setCourse(data)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load course')
+        setError(err instanceof Error ? err.message : 'ትምህርቱን መጫን አልተቻለም')
       }
     }
     if (params.id) loadCourse()
@@ -34,7 +34,7 @@ export default function AdminCourseEditPage() {
       {error ? (
         <div className="px-4 py-4 text-sm text-destructive">{error}</div>
       ) : !course ? (
-        <div className="px-4 py-4 text-sm text-muted-foreground">Loading...</div>
+        <div className="px-4 py-4 text-sm text-muted-foreground">በመጫን ላይ...</div>
       ) : (
         <CourseEditForm course={course} cancelHref={`${base}/courses`} onSuccessHref={`${base}/courses`} />
       )}

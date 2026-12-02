@@ -56,7 +56,7 @@ export function CourseForm({ cancelHref, onSuccessHref }: CourseFormProps) {
     if (!file) return
 
     if (!file.name.toLowerCase().endsWith('.docx')) {
-      toast({ title: 'Error', description: 'Only .docx files are supported.', variant: 'destructive' })
+      toast({ title: 'ስህተት', description: 'የ.docx ፋይሎች ብቻ ይደገፋሉ።', variant: 'destructive' })
       return
     }
 
@@ -73,7 +73,7 @@ export function CourseForm({ cancelHref, onSuccessHref }: CourseFormProps) {
 
       const data = await res.json()
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to read the document.')
+        throw new Error(data.error || 'ሰነዱን ማንበብ አልተቻለም።')
       }
 
       const draft = data.draft
@@ -91,8 +91,8 @@ export function CourseForm({ cancelHref, onSuccessHref }: CourseFormProps) {
       toast({ title: 'ተጨምሯል', description: 'ከሰነዱ የተገኘውን መረጃ ከማስቀመጥዎ በፊት ያረጋግጡ።' })
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to import document.',
+        title: 'ስህተት',
+        description: error instanceof Error ? error.message : 'ሰነዱን ማስገባት አልተቻለም።',
         variant: 'destructive',
       })
     } finally {
@@ -117,12 +117,12 @@ export function CourseForm({ cancelHref, onSuccessHref }: CourseFormProps) {
     e.preventDefault()
 
     if (!formData.course_name.trim()) {
-      toast({ title: 'Error', description: 'Course Name is required.', variant: 'destructive' })
+      toast({ title: 'ስህተት', description: 'የትምህርት ዓርዕስ ያስፈልጋል።', variant: 'destructive' })
       return
     }
 
     if (!formData.section_id) {
-      toast({ title: 'Error', description: 'Section is required.', variant: 'destructive' })
+      toast({ title: 'ስህተት', description: 'ክፍል ያስፈልጋል።', variant: 'destructive' })
       return
     }
 
@@ -148,16 +148,16 @@ export function CourseForm({ cancelHref, onSuccessHref }: CourseFormProps) {
 
       if (!res.ok) {
         const error = await res.json()
-        throw new Error(error.error || 'Failed to add course.')
+        throw new Error(error.error || 'ትምህርቱን መጨመር አልተቻለም።')
       }
 
-      toast({ title: 'Success', description: 'ይትምህርቱ መረጃ ተመዝግቧል' })
+      toast({ variant: 'success', title: 'ተሳክቷል', description: 'ይትምህርቱ መረጃ ተመዝግቧል' })
       router.push(onSuccessHref)
       router.refresh()
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to add course.',
+        title: 'ስህተት',
+        description: error instanceof Error ? error.message : 'ትምህርቱን መጨመር አልተቻለም።',
         variant: 'destructive',
       })
     } finally {
@@ -235,7 +235,7 @@ export function CourseForm({ cancelHref, onSuccessHref }: CourseFormProps) {
         <div className="mt-2 space-y-2">
           {objectives.map((objective, index) => (
             <div key={index} className="flex gap-2">
-              <Input value={objective} onChange={(e) => handleObjectiveChange(index, e.target.value)} placeholder={`Objective ${index + 1}`} />
+              <Input value={objective} onChange={(e) => handleObjectiveChange(index, e.target.value)} placeholder={`አላማ ${index + 1}`} />
               {objectives.length > 1 && (
                 <Button type="button" variant="ghost" onClick={() => removeObjective(index)}>
                   አጥፋ

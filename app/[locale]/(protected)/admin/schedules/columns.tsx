@@ -5,7 +5,8 @@ import { ArrowUpDown, MoreHorizontal, Calendar as CalIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { format, parseISO } from 'date-fns';
+import { parseISO } from 'date-fns';
+import { formatDate } from "@/utils/format-date";
 import { Schedule } from "@/app/models/models";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -21,17 +22,17 @@ const ActionCell = ({ schedule }: { schedule: Schedule }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0" aria-label="Actions">
+        <Button variant="ghost" className="h-8 w-8 p-0" aria-label="ተጨማሪ ተግባራት">
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-        <DropdownMenuItem onClick={() => navigator.clipboard.writeText(schedule.schedule_id)}>Copy ID</DropdownMenuItem>
+        <DropdownMenuLabel>ተጨማሪ ተግባራት</DropdownMenuLabel>
+        <DropdownMenuItem onClick={() => navigator.clipboard.writeText(schedule.schedule_id)}>መለያ ቅዳ</DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href={editHref}>Edit Schedule</Link>
+          <Link href={editHref}>መርሃ ግብር አስተካክል</Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">Delete</DropdownMenuItem>
+        <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">አጥፋ</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -52,7 +53,7 @@ export const columns: ColumnDef<Schedule>[] = [
         {(() => {
           const dateVal = row.getValue("schedule_date");
           const date = typeof dateVal === 'string' ? parseISO(dateVal) : dateVal as Date;
-          return format(date, 'MMM dd, yyyy');
+          return formatDate(date);
         })()}
       </div>
     ),
@@ -60,7 +61,7 @@ export const columns: ColumnDef<Schedule>[] = [
   {
     accessorKey: "course.course_description",
     header: "ትምህርት",
-    cell: ({ row }) => <Badge variant="outline">{row.original.course.course_description || 'Untitled'}</Badge>,
+    cell: ({ row }) => <Badge variant="outline">{row.original.course.course_description || 'ርዕስ አልባ'}</Badge>,
   },
   {
     accessorKey: "teacher.first_name",

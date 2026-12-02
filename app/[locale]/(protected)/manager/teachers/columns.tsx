@@ -25,14 +25,14 @@ const TeacherActions = ({ teacherId }: { teacherId: string }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0">
+        <Button variant="ghost" className="h-8 w-8 p-0" aria-label="ተጨማሪ ተግባራት">
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
         <DropdownMenuItem asChild>
-          <Link href={editHref}>Edit</Link>
+          <Link href={editHref}>መረጃ አስተካክል</Link>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -63,7 +63,7 @@ const TeacherRowActions = ({ teacher }: { teacher: Teacher }) => {
 export const columns: ColumnDef<Teacher>[] = [
   {
     id: "name",
-    header: "Name",
+    header: "ስም",
     cell: ({ row }) => {
       const { first_name, last_name, photo_url } = row.original;
       return (
@@ -79,10 +79,11 @@ export const columns: ColumnDef<Teacher>[] = [
   },
   {
     accessorKey: "phone_number",
-    header: "Phone Number",
+    header: "የስልክ ቁጥር",
   },
   {
     id: "actions",
+    header: "ተጨማሪ ተግባራት",
     cell: ({ row }) => <TeacherRowActions teacher={row.original} />,
   },
 ];
