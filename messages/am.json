@@ -39,7 +39,9 @@
     "Profile": "መገለጫ",
     "LogOut": "ውጣ",
     "Menu": "ማውጫ",
-    "BulkUpload": "ስብስብ ማስገባት"
+    "BulkUpload": "ስብስብ ማስገባት",
+    "Main": "ዋና",
+    "Manage": "ማስተዳደር"
   },
   "BulkUpload": {
     "Title": "ስብስብ ማስገባት",

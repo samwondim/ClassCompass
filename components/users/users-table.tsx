@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/table"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -51,16 +52,7 @@ function UserCard({ user, editBase, canChangeRole }: { user: any; editBase: stri
   const locale = pathname?.split("/")[1] || "am"
   const editHref = `/${locale}${editBase}/${user.user_id}/edit`
 
-  const deleteUser = async () => {
-    const ok = confirm("Are you sure you want to delete this user?")
-    if (!ok) return
-    const res = await fetch(`/api/user/${user.user_id}`, { method: "DELETE" })
-    if (res.ok) {
-      window.location.reload()
-    } else {
-      alert("Failed to delete user")
-    }
-  }
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   return (
     <Card className="mb-3">
@@ -85,7 +77,7 @@ function UserCard({ user, editBase, canChangeRole }: { user: any; editBase: stri
               <DropdownMenuItem asChild>
                 <Link href={editHref}>Edit</Link>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={deleteUser} className="text-destructive focus:text-destructive">
+              <DropdownMenuItem onSelect={() => setConfirmOpen(true)} className="text-destructive focus:text-destructive">
                 Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -107,6 +99,13 @@ function UserCard({ user, editBase, canChangeRole }: { user: any; editBase: stri
           )}
         </div>
       </CardContent>
+      <ConfirmDeleteDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        itemName={[user.first_name, user.last_name].filter(Boolean).join(" ") || "ተጠቃሚ"}
+        description="ተጠቃሚው እና ከእሱ ጋር የተያያዙ መረጃዎች ይሰረዛሉ። ይህ ድርጊት ወደ ኋላ አይመለስም።"
+        url={`/api/user/${user.user_id}`}
+      />
     </Card>
   )
 }

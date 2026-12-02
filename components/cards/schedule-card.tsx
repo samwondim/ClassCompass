@@ -6,6 +6,7 @@ import { Calendar, User, Layers, MoreHorizontal } from "lucide-react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { Schedule } from "@/app/models/models"
+import { useScheduleDelete } from "@/components/schedules/use-schedule-delete"
 
 export function ScheduleCard({ item: schedule }: { item: Schedule }) {
   const pathname = usePathname()
@@ -13,15 +14,10 @@ export function ScheduleCard({ item: schedule }: { item: Schedule }) {
   const role = pathname?.includes("/admin") ? "admin" : "manager"
   const editHref = `/${locale}/${role}/schedules/${schedule.schedule_id}/edit`
 
-  const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this schedule?")) return
-    const res = await fetch(`/api/schedules/${schedule.schedule_id}`, { method: "DELETE" })
-    if (res.ok) window.location.reload()
-    else alert("Failed to delete")
-  }
+  const handleDelete = useScheduleDelete(schedule)
 
   return (
-    <div className="mb-3 flex gap-3 rounded-2xl border border-l-[3px] border-l-primary bg-card p-3.5">
+    <div className="mb-3 flex gap-3 rounded-lg border border-transparent bg-card p-3.5 shadow-card dark:border-border">
       <div className="flex-1 min-w-0">
         <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-primary">
           <Calendar className="h-3.5 w-3.5" />
@@ -51,7 +47,7 @@ export function ScheduleCard({ item: schedule }: { item: Schedule }) {
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-[30px] w-[30px] flex-shrink-0 p-0 text-muted-foreground">
+          <Button variant="ghost" className="h-[30px] w-[30px] flex-shrink-0 p-0 text-muted-foreground" aria-label="ተጨማሪ ተግባራት">
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>

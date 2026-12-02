@@ -9,29 +9,14 @@ import { format, parseISO } from 'date-fns';
 import { Schedule } from "@/app/models/models";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { useScheduleDelete } from "@/components/schedules/use-schedule-delete";
 
 const ActionCell = ({ schedule }: { schedule: Schedule }) => {
   const pathname = usePathname();
   const locale = pathname?.split("/")[1] || "am";
   const editHref = `/${locale}/manager/schedules/${schedule.schedule_id}/edit`;
 
-  const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this schedule?")) return;
-    try {
-      const res = await fetch(`/api/schedules/${schedule.schedule_id}`, {
-        method: 'DELETE'
-      });
-      if (res.ok) {
-        window.location.reload();
-      } else {
-        console.error("Failed to delete");
-        alert("Failed to delete");
-      }
-    } catch (e) {
-      console.error(e);
-      alert("Error deleting");
-    }
-  };
+  const handleDelete = useScheduleDelete(schedule);
 
   return (
     <DropdownMenu>
