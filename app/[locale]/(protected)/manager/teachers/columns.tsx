@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { Teacher } from "@/app/models/models";
 import { MoreHorizontal } from "lucide-react";
@@ -11,6 +12,7 @@ import {
 
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -37,6 +39,27 @@ const TeacherActions = ({ teacherId }: { teacherId: string }) => {
   );
 };
 
+const TeacherRowActions = ({ teacher }: { teacher: Teacher }) => {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const name = [teacher.first_name, teacher.last_name].filter(Boolean).join(" ") || "ተጠቃሚ";
+
+  return (
+    <div className="flex items-center gap-2">
+      <TeacherActions teacherId={teacher.user_id} />
+      <Button variant="ghost" className="h-8 px-2 text-destructive" onClick={() => setConfirmOpen(true)}>
+        አጥፋ
+      </Button>
+      <ConfirmDeleteDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        itemName={name}
+        description="ተጠቃሚው እና ከእሱ ጋር የተያያዙ መረጃዎች ይሰረዛሉ። ይህ ድርጊት ወደ ኋላ አይመለስም።"
+        url={`/api/user/${teacher.user_id}`}
+      />
+    </div>
+  );
+};
+
 export const columns: ColumnDef<Teacher>[] = [
   {
     id: "name",
@@ -60,32 +83,6 @@ export const columns: ColumnDef<Teacher>[] = [
   },
   {
     id: "actions",
-    cell: ({ row }) => {
-      const teacher = row.original;
-
-      const deleteUser = async () => {
-        const ok = confirm("Are you sure?");
-        if (!ok) return;
-
-        const res = await fetch(`/api/user/${teacher.user_id}`, {
-          method: "DELETE",
-        });
-
-        if (res.ok) {
-          window.location.reload();
-        } else {
-          alert("Failed to delete user");
-        }
-      };
-
-      return (
-        <div className="flex items-center gap-2">
-          <TeacherActions teacherId={teacher.user_id} />
-          <Button variant="ghost" className="h-8 px-2 text-destructive" onClick={deleteUser}>
-            Delete
-          </Button>
-        </div>
-      );
-    },
+    cell: ({ row }) => <TeacherRowActions teacher={row.original} />,
   },
 ];

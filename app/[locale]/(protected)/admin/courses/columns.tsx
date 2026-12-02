@@ -1,8 +1,10 @@
 'use client';
 
+import { useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal, BookOpen as BookIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,24 +22,10 @@ const ActionCell = ({ course }: { course: Course }) => {
   const locale = pathname?.split("/")[1] || "am";
   const editHref = `/${locale}/admin/courses/${course.course_id}/edit`;
 
-  const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this course?")) return;
-    try {
-      const res = await fetch(`/api/courses/${course.course_id}`, {
-        method: 'DELETE'
-      });
-      if (res.ok) {
-        window.location.reload();
-      } else {
-        alert("Failed to delete");
-      }
-    } catch (e) {
-      console.error(e);
-      alert("Error deleting");
-    }
-  };
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="h-8 w-8 p-0" aria-label="Actions">
@@ -52,11 +40,19 @@ const ActionCell = ({ course }: { course: Course }) => {
         <DropdownMenuItem asChild>
           <Link href={editHref}>Edit Course</Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">
+        <DropdownMenuItem onSelect={() => setConfirmOpen(true)} className="text-destructive focus:text-destructive">
           Delete
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <ConfirmDeleteDialog
+      open={confirmOpen}
+      onOpenChange={setConfirmOpen}
+      itemName={course.course_name || "ርዕስ አልባ ትምህርት"}
+      description="ትምህርቱ እና የትምህርት እቅዱ ይሰረዛሉ። ይህ ድርጊት ወደ ኋላ አይመለስም።"
+      url={`/api/courses/${course.course_id}`}
+    />
+    </>
   );
 };
 

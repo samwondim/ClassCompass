@@ -1,7 +1,9 @@
 "use client"
 
+import { useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { BookOpen, MoreHorizontal, Quote, Target } from "lucide-react"
 import { usePathname } from "next/navigation"
@@ -14,12 +16,7 @@ export function CourseCard({ item: course }: { item: Course }) {
   const role = pathname?.includes("/admin") ? "admin" : "manager"
   const editHref = `/${locale}/${role}/courses/${course.course_id}/edit`
 
-  const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this course?")) return
-    const res = await fetch(`/api/courses/${course.course_id}`, { method: "DELETE" })
-    if (res.ok) window.location.reload()
-    else alert("Failed to delete")
-  }
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   return (
     <Card className="mb-3">
@@ -41,7 +38,7 @@ export function CourseCard({ item: course }: { item: Course }) {
               <DropdownMenuItem asChild>
                 <Link href={editHref}>Edit</Link>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">
+              <DropdownMenuItem onSelect={() => setConfirmOpen(true)} className="text-destructive focus:text-destructive">
                 Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -66,6 +63,13 @@ export function CourseCard({ item: course }: { item: Course }) {
           )}
         </div>
       </CardContent>
+      <ConfirmDeleteDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        itemName={course.course_name || "ርዕስ አልባ ትምህርት"}
+        description="ትምህርቱ እና የትምህርት እቅዱ ይሰረዛሉ። ይህ ድርጊት ወደ ኋላ አይመለስም።"
+        url={`/api/courses/${course.course_id}`}
+      />
     </Card>
   )
 }
