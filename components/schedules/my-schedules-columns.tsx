@@ -31,7 +31,7 @@ function CourseDetailDialog({ schedule }: { schedule: Schedule }) {
           <Eye className="h-4 w-4" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <BookOpen className="h-5 w-5 text-primary flex-shrink-0" />
