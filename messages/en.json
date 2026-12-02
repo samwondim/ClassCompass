@@ -65,7 +65,9 @@
     "Profile": "Profile",
     "LogOut": "Log Out",
     "Menu": "Menu",
-    "BulkUpload": "Bulk Upload"
+    "BulkUpload": "Bulk Upload",
+    "Main": "Main",
+    "Manage": "Manage"
   },
   "Common": {
     "Loading": "Loading...",

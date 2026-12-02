@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Search, ChevronLeft, ChevronRight, Plus } from "lucide-react"
+import { OptimisticDeleteProvider, useOptimisticDelete } from "@/components/ui/optimistic-delete"
 
 const PAGE_SIZE = 4
 
@@ -49,7 +50,15 @@ interface PaginatedTableProps {
   addLabel?: string
 }
 
-export function PaginatedTable({
+export function PaginatedTable(props: PaginatedTableProps) {
+  return (
+    <OptimisticDeleteProvider>
+      <PaginatedTableInner {...props} />
+    </OptimisticDeleteProvider>
+  )
+}
+
+function PaginatedTableInner({
   items,
   columns,
   idKey,
@@ -65,10 +74,13 @@ export function PaginatedTable({
 }: PaginatedTableProps) {
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState("all")
+  const hiddenIds = useOptimisticDelete()?.hiddenIds
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     return items.filter((item) => {
+      if (hiddenIds?.has(getByPath(item, idKey))) return false
+
       const searchText = searchKeys
         .map((k) => getByPath(item, k))
         .filter(Boolean)
@@ -82,7 +94,7 @@ export function PaginatedTable({
 
       return matchesSearch && matchesFilter
     })
-  }, [items, search, filter, searchKeys, filterOptions, filterKey])
+  }, [items, search, filter, searchKeys, filterOptions, filterKey, hiddenIds, idKey])
 
   const table = useReactTable({
     data: filtered,
@@ -90,7 +102,14 @@ export function PaginatedTable({
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageSize: PAGE_SIZE } },
+    // Keep the user's page when a row is removed optimistically; clamped below.
+    autoResetPageIndex: false,
   })
+
+  const lastPageIndex = Math.max(0, table.getPageCount() - 1)
+  useEffect(() => {
+    if (table.getState().pagination.pageIndex > lastPageIndex) table.setPageIndex(lastPageIndex)
+  }, [lastPageIndex, table])
 
   useEffect(() => {
     table.setPageIndex(0)
@@ -157,7 +176,7 @@ export function PaginatedTable({
       )}
 
       {/* Desktop Table View */}
-      <div className="hidden md:block overflow-x-auto rounded-md border">
+      <div className="hidden overflow-x-auto rounded-lg border bg-card md:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

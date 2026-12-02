@@ -134,6 +134,19 @@ export function AppLayout({ children, userRole, photoUrl, firstName, lastName }:
   const overflowNavItems = roleNavItems.filter((item) => !primaryHrefs.includes(item.href))
   const hasOverflow = overflowNavItems.length > 0
 
+  // Wide-screen sidebar groups: daily destinations first, management second,
+  // settings pinned at the bottom with the profile.
+  const settingsHref = `/${locale}/admin/settings`
+  const mainHrefs = primaryHrefs
+  const sidebarGroups = [
+    { label: t('Navigation.Main'), items: roleNavItems.filter((item) => mainHrefs.includes(item.href)) },
+    {
+      label: t('Navigation.Manage'),
+      items: roleNavItems.filter((item) => !mainHrefs.includes(item.href) && item.href !== settingsHref),
+    },
+  ].filter((group) => group.items.length > 0)
+  const settingsItem = roleNavItems.find((item) => item.href === settingsHref)
+
   const displayName = [firstName, lastName].filter(Boolean).join(" ").trim()
   const roleLabel = userRole ? userRole.charAt(0) + userRole.slice(1).toLowerCase() : ""
   const roleColorClass =
@@ -166,37 +179,122 @@ export function AppLayout({ children, userRole, photoUrl, firstName, lastName }:
     window.location.href = `/${locale}`;
   }
 
+  const themeToggle = (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={toggleTheme}
+      aria-label="Toggle theme"
+    >
+      {resolvedTheme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+    </Button>
+  )
+
+  const wordmark = (
+    <Link href={rolePath} className="flex min-w-0 items-center gap-2">
+      <span className="truncate font-display text-2xl text-primary">{appName || t('Common.AppName')}</span>
+    </Link>
+  )
+
+  // In the 240px sidebar the name wraps onto two lines instead of truncating.
+  const sidebarWordmark = (
+    <Link href={rolePath} className="font-display text-xl leading-tight text-primary">
+      {appName || t('Common.AppName')}
+    </Link>
+  )
+
+  const roleChip = roleLabel ? (
+    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${roleColorClass}`}>
+      {roleLabel}
+    </span>
+  ) : null
+
+  const sidebarLinkClass = (active: boolean) =>
+    `relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+      active
+        ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:left-0 before:bottom-2 before:top-2 before:w-[3px] before:rounded-r before:bg-sidebar-primary"
+        : "font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+    }`
+
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-card px-4">
-        <div className="flex items-center gap-2">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="font-display text-2xl text-primary">{appName || t('Common.AppName')}</span>
+    <div className="min-h-screen bg-background lg:flex">
+      {/* Sidebar: the persistent spine on wide screens (Telegram Desktop / web) */}
+      <aside className="sticky top-0 hidden h-screen w-sidebar shrink-0 flex-col gap-1 border-r border-sidebar-border bg-sidebar p-3 text-sidebar-foreground lg:flex">
+        <div className="px-3 pb-3 pt-2">
+          {sidebarWordmark}
+        </div>
+
+        <nav aria-label={t('Navigation.Menu')} className="flex flex-1 flex-col gap-1 overflow-y-auto">
+          {sidebarGroups.map((group) => (
+            <div key={group.label} className="flex flex-col gap-1">
+              <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                {group.label}
+              </p>
+              {group.items.map((item) => {
+                const active = isActive(item.href)
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={sidebarLinkClass(active)}
+                  >
+                    <item.icon className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          ))}
+        </nav>
+
+        {settingsItem && (
+          <Link
+            href={settingsItem.href}
+            aria-current={isActive(settingsItem.href) ? "page" : undefined}
+            className={sidebarLinkClass(isActive(settingsItem.href))}
+          >
+            <settingsItem.icon className="h-4 w-4 shrink-0" />
+            <span>{settingsItem.label}</span>
           </Link>
-          {roleLabel && (
-            <span className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${roleColorClass}`}>
-              {roleLabel}
-            </span>
+        )}
+
+        {/* Profile, theme and (dev) logout pinned to the bottom */}
+        <div className="mt-1 flex items-center gap-2 border-t border-sidebar-border pt-3">
+          <Avatar className="h-8 w-8">
+            {photoUrl && <AvatarImage src={photoUrl} alt={firstName || ""} />}
+            <AvatarFallback className="bg-primary/10 text-xs text-primary">{getInitials()}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate text-sm font-semibold">{displayName || t('Navigation.Profile')}</p>
+            {roleChip}
+          </div>
+          {themeToggle}
+          {DEV_LOGIN_ENABLED && (
+            <Button variant="ghost" size="icon" onClick={handleLogout} aria-label={t('Navigation.LogOut')} className="text-destructive">
+              <LogOut className="h-5 w-5" />
+            </Button>
           )}
         </div>
+      </aside>
+
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+      {/* Top bar (phones) */}
+      <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-card px-4 lg:hidden">
+        <div className="flex min-w-0 items-center gap-2">
+          {wordmark}
+          {roleChip}
+        </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-          >
-            {resolvedTheme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </Button>
+          {themeToggle}
         </div>
       </header>
 
       {/* "More" sheet: overflow nav items + profile + logout */}
       {navOpen && (
         <>
-          <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setNavOpen(false)} />
-          <nav className="fixed inset-x-0 bottom-[72px] z-50 rounded-t-3xl border-t bg-card shadow-xl">
+          <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setNavOpen(false)} />
+          <nav className="fixed inset-x-0 bottom-[72px] z-50 rounded-t-3xl border-t bg-card shadow-overlay lg:hidden">
             <div className="mx-auto max-h-[calc(100vh-9rem)] w-full max-w-3xl overflow-y-auto p-4">
               <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-border" />
 
@@ -225,6 +323,7 @@ export function AppLayout({ children, userRole, photoUrl, firstName, lastName }:
                         key={item.href}
                         href={item.href}
                         onClick={() => setNavOpen(false)}
+                        aria-current={isActive(item.href) ? "page" : undefined}
                         className={`flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium transition ${
                           isActive(item.href)
                             ? "bg-primary/10 text-primary"
@@ -260,16 +359,17 @@ export function AppLayout({ children, userRole, photoUrl, firstName, lastName }:
       )}
 
       {/* Main Content */}
-      <main className="flex-1 pb-24">
+      <main className="flex-1 pb-24 lg:pb-0">
         {children}
       </main>
 
       {/* Bottom tab bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex h-[72px] border-t bg-card pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label={t('Navigation.Menu')} className="fixed inset-x-0 bottom-0 z-40 flex h-[72px] border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
         {primaryNavItems.map((item) => (
           <Link
             key={item.href}
             href={item.href}
+            aria-current={isActive(item.href) ? "page" : undefined}
             className={`flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
               isActive(item.href) ? "text-primary" : "text-muted-foreground"
             }`}
@@ -289,6 +389,7 @@ export function AppLayout({ children, userRole, photoUrl, firstName, lastName }:
           {hasOverflow ? <MoreHorizontal className="h-5 w-5" /> : <User className="h-5 w-5" />}
           {hasOverflow ? t('Navigation.More') : t('Navigation.Profile')}
         </button>
+      </nav>
       </div>
     </div>
   )

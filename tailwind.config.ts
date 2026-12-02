@@ -53,9 +53,34 @@ const config: Config = {
           foreground: "hsl(var(--card-foreground))",
         },
         role: {
-          admin: "#3A3470",
-          manager: "#2B6E6A",
+          admin: "hsl(var(--role-admin) / <alpha-value>)",
+          manager: "hsl(var(--role-manager) / <alpha-value>)",
         },
+        sidebar: {
+          DEFAULT: "hsl(var(--sidebar-background))",
+          foreground: "hsl(var(--sidebar-foreground))",
+          primary: "hsl(var(--sidebar-primary))",
+          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
+          accent: "hsl(var(--sidebar-accent))",
+          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
+          border: "hsl(var(--sidebar-border))",
+          ring: "hsl(var(--sidebar-ring))",
+        },
+      },
+      fontFamily: {
+        sans: ["'Noto Sans Ethiopic'", "system-ui", "sans-serif"],
+        display: ["'Abyssinica SIL'", "'Noto Serif Ethiopic'", "serif"],
+      },
+      boxShadow: {
+        card: "var(--shadow-card)",
+        primary: "var(--shadow-primary)",
+        overlay: "var(--shadow-overlay)",
+      },
+      width: {
+        sidebar: "240px",
+      },
+      spacing: {
+        sidebar: "240px",
       },
       borderRadius: {
         lg: "var(--radius)",
