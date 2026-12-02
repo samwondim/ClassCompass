@@ -65,7 +65,7 @@ function PaginatedTableInner({
   searchKeys,
   cardComponent: CardComponent,
   searchPlaceholder = "ፈልግ...",
-  emptyMessage = "No results.",
+  emptyMessage = "ምንም ውጤት አልተገኘም።",
   filterOptions,
   filterPlaceholder = "ምረጥ",
   filterKey,
@@ -73,6 +73,15 @@ function PaginatedTableInner({
   addLabel,
 }: PaginatedTableProps) {
   const [search, setSearch] = useState("")
+  const emptyAction =
+    addHref && addLabel ? (
+      <Link href={addHref} className="mt-4 inline-block">
+        <Button size="sm">
+          <Plus className="mr-2 h-4 w-4" />
+          {addLabel}
+        </Button>
+      </Link>
+    ) : null
   const [filter, setFilter] = useState("all")
   const hiddenIds = useOptimisticDelete()?.hiddenIds
 
@@ -165,7 +174,10 @@ function PaginatedTableInner({
         <div className="md:hidden">
           {filtered.length === 0 ? (
             <Card>
-              <CardContent className="py-8 text-center text-muted-foreground">{emptyMessage}</CardContent>
+              <CardContent className="py-8 text-center text-muted-foreground">
+                {emptyMessage}
+                {emptyAction && <div>{emptyAction}</div>}
+              </CardContent>
             </Card>
           ) : (
             table.getRowModel().rows.map((row) => (
@@ -200,8 +212,9 @@ function PaginatedTableInner({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
+                <TableCell colSpan={columns.length} className="h-24 py-6 text-center text-muted-foreground">
                   {emptyMessage}
+                  {emptyAction && <div>{emptyAction}</div>}
                 </TableCell>
               </TableRow>
             )}
