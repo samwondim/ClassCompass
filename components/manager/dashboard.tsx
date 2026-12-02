@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Calendar, Users, BookOpen, Bell, TrendingUp, Upload } from "lucide-react"
+import { Calendar, Users, BookOpen, Bell, TrendingUp, Upload, LayoutGrid } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -9,18 +9,27 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { ScheduleDateBadge } from "@/components/schedule-date-badge"
+import { StatCard, StatCardGrid } from "@/components/ui/stat-card"
 
 interface UpcomingSchedule {
   schedule_id: string
   schedule_date: string
   course: { course_name: string }
   teacher: { first_name: string; last_name: string }
-  section: { section_name: string }
+  section: { section_name: string; section_id?: string }
+}
+
+interface Section {
+  section_id: string
+  section_name: string
 }
 
 export function ManagerDashboard() {
   const t = useTranslations()
   const [upcomingSchedules, setUpcomingSchedules] = useState<UpcomingSchedule[]>([])
+  const [weekCount, setWeekCount] = useState(0)
+  const [teacherCount, setTeacherCount] = useState(0)
+  const [emptySectionCount, setEmptySectionCount] = useState(0)
   const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const { toast } = useToast()
@@ -36,13 +45,21 @@ export function ManagerDashboard() {
     setLoading(true)
     try {
       const requestOptions: RequestInit = { credentials: 'include' };
-      const [schedulesRes, notificationsRes] = await Promise.all([
+      // Existing endpoints that already scope to the manager's sections
+      // (direct manager_id and ManagerSection). /api/sections is used for the
+      // section list and /api/teachers for teachers because both use
+      // getManagerSectionIds (direct + delegated access).
+      const [schedulesRes, notificationsRes, sectionsRes, teachersRes] = await Promise.all([
         fetch('/api/managers/schedules', requestOptions),
         fetch('/api/notifications', requestOptions),
+        fetch('/api/sections', requestOptions),
+        fetch('/api/teachers', requestOptions),
       ])
 
       const schedulesData = await schedulesRes.json()
       const notificationsData = await notificationsRes.json()
+      const sectionsData = await sectionsRes.json()
+      const teachersData = await teachersRes.json()
 
       if (!schedulesRes.ok || !notificationsRes.ok) {
         throw new Error(schedulesData?.error || notificationsData?.error || t('Dashboard.ErrorLoading'))
@@ -56,7 +73,15 @@ export function ManagerDashboard() {
         return scheduleDate >= now && scheduleDate <= nextWeek
       })
 
+      const sections: Section[] = sectionsRes.ok ? sectionsData.sections || [] : []
       setUpcomingSchedules(upcoming.slice(0, 5))
+      setWeekCount(upcoming.length)
+      setEmptySectionCount(
+        sections.filter((sec) => !upcoming.some((s: UpcomingSchedule) => s.section.section_id === sec.section_id)).length
+      )
+      setTeacherCount(
+        teachersRes.ok ? new Set((teachersData.teachers || []).map((r: any) => r.teacher?.user_id)).size : 0
+      )
       setUnreadCount(notificationsData.notifications?.filter((n: any) => !n.is_read).length || 0)
     } catch (error) {
       console.error('Error fetching dashboard data:', error)
@@ -83,6 +108,42 @@ export function ManagerDashboard() {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl text-foreground">የአስተዳዳሪ ዳሽቦርድ</h1>
       </div>
+
+      <StatCardGrid>
+        <StatCard
+          icon={Users}
+          label={t('Navigation.Teachers')}
+          value={teacherCount}
+          sub={t('Dashboard.InYourSections')}
+          href={`${managerBase}/teachers`}
+          loading={loading}
+        />
+        <StatCard
+          icon={Calendar}
+          label={t('Navigation.Schedules')}
+          value={weekCount}
+          sub={t('Dashboard.Next7Days')}
+          href={`${managerBase}/schedules`}
+          loading={loading}
+        />
+        <StatCard
+          icon={LayoutGrid}
+          label={t('Dashboard.EmptySections')}
+          value={emptySectionCount}
+          sub={t('Dashboard.Next7Days')}
+          tone={emptySectionCount > 0 ? 'destructive' : 'default'}
+          href={`${managerBase}/schedules`}
+          loading={loading}
+        />
+        <StatCard
+          icon={Bell}
+          label={t('Dashboard.Notifications')}
+          value={unreadCount}
+          sub={t('Dashboard.Unread')}
+          href={`${managerBase}/notifications`}
+          loading={loading}
+        />
+      </StatCardGrid>
 
       {/* Quick Actions */}
       <Card>

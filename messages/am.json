@@ -104,6 +104,9 @@
     "TotalSchedules": "ጠቅላላ መርሃ ግብሮች",
     "Available": "ይገኛል",
     "ErrorLoading": "ዳታውን ማስተካከል አልተቻለም",
-    "BulkUpload": "ስብስብ ማስገባት"
+    "BulkUpload": "ስብስብ ማስገባት",
+    "EmptySections": "ባዶ ክፍሎች",
+    "NextClass": "ቀጣይ መርሃ ግብር",
+    "NoSchedule": "ምንም መርሃ ግብር የለም"
   }
 }

@@ -6,17 +6,18 @@ import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Calendar, Users, BookOpen, TrendingUp, UserCheck, Upload, Bell } from "lucide-react"
+import { Calendar, Users, BookOpen, TrendingUp, UserCheck, Upload, Bell, LayoutGrid } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useTranslations } from "next-intl"
 import { ScheduleDateBadge } from "@/components/schedule-date-badge"
+import { StatCard, StatCardGrid } from "@/components/ui/stat-card"
 
 interface UpcomingSchedule {
   schedule_id: string
   schedule_date: string
   course: { course_name: string }
   teacher: { first_name: string; last_name: string }
-  section: { section_name: string }
+  section: { section_name: string; section_id?: string }
 }
 
 interface Section {
@@ -27,7 +28,8 @@ interface Section {
 export function AdminDashboard() {
   const t = useTranslations()
   const [sections, setSections] = useState<Section[]>([])
-  const [upcomingSchedules, setUpcomingSchedules] = useState<UpcomingSchedule[]>([])
+  const [weekSchedules, setWeekSchedules] = useState<UpcomingSchedule[]>([])
+  const [teacherCount, setTeacherCount] = useState(0)
   const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const { toast } = useToast()
@@ -37,24 +39,25 @@ export function AdminDashboard() {
   const [selectedSectionId, setSelectedSectionId] = useState<string | undefined>(undefined)
 
   useEffect(() => {
-    fetchDashboardData(selectedSectionId)
-  }, [selectedSectionId])
+    fetchDashboardData()
+  }, [])
 
-  const fetchDashboardData = async (sectionId?: string) => {
+  const fetchDashboardData = async () => {
     setLoading(true)
     try {
-      const query = sectionId && sectionId !== 'all' ? `?section_id=${sectionId}` : ''
       const requestOptions: RequestInit = { credentials: 'include' };
-      const [sectionsRes, schedulesRes, notificationsRes] = await Promise.all([
+      const [sectionsRes, schedulesRes, notificationsRes, teachersRes] = await Promise.all([
         fetch('/api/sections', requestOptions),
-        fetch(`/api/schedules${query}`, requestOptions),
+        fetch('/api/schedules', requestOptions),
         fetch('/api/notifications', requestOptions),
+        fetch('/api/teachers', requestOptions),
       ])
 
-      const [sectionsData, schedulesData, notificationsData] = await Promise.all([
+      const [sectionsData, schedulesData, notificationsData, teachersData] = await Promise.all([
         sectionsRes.json(),
         schedulesRes.json(),
         notificationsRes.json(),
+        teachersRes.json(),
       ])
 
       const allSchedules = schedulesData.schedules || []
@@ -66,7 +69,9 @@ export function AdminDashboard() {
       })
 
       setSections(sectionsData.sections || [])
-      setUpcomingSchedules(upcoming.slice(0, 5))
+      setWeekSchedules(upcoming)
+      // /api/teachers returns one row per teacher-section pair.
+      setTeacherCount(new Set((teachersData.teachers || []).map((r: any) => r.teacher?.user_id)).size)
       setUnreadCount(notificationsData.notifications?.filter((n: any) => !n.is_read).length || 0)
     } catch (error) {
       console.error('Error fetching dashboard data:', error)
@@ -79,6 +84,13 @@ export function AdminDashboard() {
       setLoading(false)
     }
   }
+
+  const upcomingSchedules = weekSchedules
+    .filter((s) => !selectedSectionId || s.section.section_id === selectedSectionId)
+    .slice(0, 5)
+  const emptySectionCount = sections.filter(
+    (sec) => !weekSchedules.some((s) => s.section.section_id === sec.section_id)
+  ).length
 
   const quickActions = [
     { href: `${adminBase}/teachers/new`, icon: Users, label: t('Dashboard.AddTeacher'), tint: "bg-role-admin/14 text-role-admin" },
@@ -94,6 +106,42 @@ export function AdminDashboard() {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl text-foreground">የአድሚን ዳሽቦርድ</h1>
       </div>
+
+      <StatCardGrid>
+        <StatCard
+          icon={Users}
+          label={t('Navigation.Teachers')}
+          value={teacherCount}
+          sub={t('Dashboard.Total')}
+          href={`${adminBase}/teachers`}
+          loading={loading}
+        />
+        <StatCard
+          icon={Calendar}
+          label={t('Navigation.Schedules')}
+          value={weekSchedules.length}
+          sub={t('Dashboard.Next7Days')}
+          href={`${adminBase}/schedules`}
+          loading={loading}
+        />
+        <StatCard
+          icon={LayoutGrid}
+          label={t('Dashboard.EmptySections')}
+          value={emptySectionCount}
+          sub={t('Dashboard.Next7Days')}
+          tone={emptySectionCount > 0 ? 'destructive' : 'default'}
+          href={`${adminBase}/sections`}
+          loading={loading}
+        />
+        <StatCard
+          icon={Bell}
+          label={t('Dashboard.Notifications')}
+          value={unreadCount}
+          sub={t('Dashboard.Unread')}
+          href={`${adminBase}/notifications`}
+          loading={loading}
+        />
+      </StatCardGrid>
 
       {/* Quick Actions */}
       <Card>

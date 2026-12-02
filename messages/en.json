@@ -115,6 +115,9 @@
     "TotalSchedules": "Total schedules",
     "Available": "Available",
     "ErrorLoading": "Failed to load dashboard data",
-    "BulkUpload": "Bulk Upload"
+    "BulkUpload": "Bulk Upload",
+    "EmptySections": "Empty sections",
+    "NextClass": "Next class",
+    "NoSchedule": "No schedule"
   }
 }

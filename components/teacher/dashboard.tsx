@@ -3,11 +3,14 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Calendar, Clock, ChevronRight, Loader2, Layers } from 'lucide-react'
+import { Calendar, Clock, ChevronRight, Loader2, Layers, Bell, CalendarClock, CalendarCheck } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import useToast from '@/hooks/use-toast'
 import { useTelegram } from '@/components/telegram-provider'
 import { ScheduleDateBadge } from '@/components/schedule-date-badge'
+import { StatCard, StatCardGrid } from '@/components/ui/stat-card'
+import { formatMonthDay, formatWeekdayTime } from '@/utils/format-date'
 
 // Types based on Prisma schema
 interface Objective {
@@ -44,6 +47,8 @@ export function TeacherDashboard() {
   const [schedules, setSchedules] = useState<Schedule[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [unreadCount, setUnreadCount] = useState(0)
+  const t = useTranslations()
   const { toast } = useToast()
   const { webApp } = useTelegram()
   const pathname = usePathname()
@@ -63,13 +68,20 @@ export function TeacherDashboard() {
         authHeaders['x-telegram-init-data'] = webApp.initData
       }
 
-      const response = await fetch(`/api/schedules`, {
-        credentials: 'include', // Send session cookie
-        headers: authHeaders,
-      })
+      const [response, notificationsRes] = await Promise.all([
+        fetch(`/api/schedules`, {
+          credentials: 'include', // Send session cookie
+          headers: authHeaders,
+        }),
+        fetch('/api/notifications', { credentials: 'include', headers: authHeaders }),
+      ])
       const data = await response.json()
       if (response.ok) {
         setSchedules(data.schedules || [])
+        if (notificationsRes.ok) {
+          const notificationsData = await notificationsRes.json()
+          setUnreadCount(notificationsData.notifications?.filter((n: { is_read: boolean }) => !n.is_read).length || 0)
+        }
       } else {
         setError(data.error || 'Failed to load schedules')
         toast({
@@ -103,6 +115,43 @@ export function TeacherDashboard() {
   return (
     <div className="p-4 space-y-5 pb-6">
       <h1 className="text-2xl">የመምህር ዳሽቦርድ</h1>
+
+      {!error && (
+        <StatCardGrid>
+          <StatCard
+            icon={CalendarClock}
+            label={t('Dashboard.NextClass')}
+            value={upcomingSchedule ? formatMonthDay(upcomingSchedule.schedule_date) : '—'}
+            sub={upcomingSchedule ? formatWeekdayTime(upcomingSchedule.schedule_date) : t('Dashboard.NoSchedule')}
+            href={upcomingSchedule ? `/${locale}/teacher/schedules/${upcomingSchedule.schedule_id}` : undefined}
+            loading={loading}
+          />
+          <StatCard
+            icon={Calendar}
+            label={t('Dashboard.Next7Days')}
+            value={upcomingWithinWeek}
+            sub={t('Navigation.Schedules')}
+            href={`/${locale}/teacher/my-schedules`}
+            loading={loading}
+          />
+          <StatCard
+            icon={CalendarCheck}
+            label={t('Navigation.MySchedules')}
+            value={upcoming.length}
+            sub={t('Dashboard.Upcoming')}
+            href={`/${locale}/teacher/my-schedules`}
+            loading={loading}
+          />
+          <StatCard
+            icon={Bell}
+            label={t('Dashboard.Notifications')}
+            value={unreadCount}
+            sub={t('Dashboard.Unread')}
+            href={`/${locale}/teacher/notifications`}
+            loading={loading}
+          />
+        </StatCardGrid>
+      )}
 
       {loading ? (
         <div className="flex items-center justify-center gap-2 rounded-2xl border bg-card py-10">
@@ -165,20 +214,6 @@ export function TeacherDashboard() {
                 <p className="text-muted-foreground">ምንም መርሃ ግብር የለም</p>
               </div>
             )}
-          </div>
-
-          {/* Stat tiles */}
-          <div className="flex gap-3">
-            <div className="flex-1 space-y-1.5 rounded-[18px] border bg-card p-4">
-              <Calendar className="h-[18px] w-[18px] text-primary" />
-              <p className="text-2xl font-bold">{schedules.length}</p>
-              <p className="text-[11.5px] text-muted-foreground">ጠቅላላ መርሃ ግብሮች</p>
-            </div>
-            <div className="flex-1 space-y-1.5 rounded-[18px] border bg-card p-4">
-              <Clock className="h-[18px] w-[18px] text-primary" />
-              <p className="text-2xl font-bold">{upcomingWithinWeek}</p>
-              <p className="text-[11.5px] text-muted-foreground">በሚቀጥለው 7 ቀናት</p>
-            </div>
           </div>
 
           {/* My schedules */}
