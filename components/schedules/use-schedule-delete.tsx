@@ -33,7 +33,7 @@ export function useScheduleDelete(schedule: Schedule) {
     try {
       const res = await fetch(url, { method: "DELETE" })
       if (!res.ok) throw new Error(`DELETE ${url} failed: ${res.status}`)
-      toast({ title: "መርሃ ግብር ተሰርዟል", description: courseName || undefined })
+      toast({ variant: "success", title: "መርሃ ግብር ተሰርዟል", description: courseName || undefined })
       router.refresh()
     } catch (error) {
       console.error(error)

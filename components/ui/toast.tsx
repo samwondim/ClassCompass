@@ -30,6 +30,8 @@ const toastVariants = cva(
     variants: {
       variant: {
         default: "border bg-popover text-popover-foreground",
+        success: "border bg-popover text-popover-foreground",
+        warning: "border bg-popover text-popover-foreground",
         destructive:
           "destructive group border-destructive bg-popover text-popover-foreground",
       },

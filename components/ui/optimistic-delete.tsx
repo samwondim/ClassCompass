@@ -103,6 +103,7 @@ export function OptimisticDeleteProvider({ children }: { children: React.ReactNo
       }
 
       toast({
+        variant: "success",
         title,
         description,
         duration: UNDO_WINDOW_MS,

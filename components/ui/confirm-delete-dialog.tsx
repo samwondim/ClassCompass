@@ -55,7 +55,7 @@ export function ConfirmDeleteDialog({
     try {
       const res = await fetch(url, { method: "DELETE" })
       if (!res.ok) throw new Error(`Request failed: ${res.status}`)
-      toast({ title: successMessage })
+      toast({ variant: "success", title: successMessage })
       onOpenChange(false)
       router.refresh()
     } catch (err) {
